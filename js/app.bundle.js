@@ -273,10 +273,20 @@
   // ============================================================
   // 3. DifficultyManager (숫자 폭증 방지 & 뺄셈/나눗셈 적극 도입)
   // ============================================================
-  // 문 색. 섞인 문은 이 중 서로 다른 두 색을 연산과 상관없이 고른다.
+  // 색은 design/design.md에 정리되어 있다. 바꿀 때는 두 곳을 함께 고친다.
+  // 7세 이하: 더하기·곱하기는 파랑, 빼기·나누기는 빨강
   const GATE_COLOR_PLUS = 0x4fc3f7;
   const GATE_COLOR_MINUS = 0xff7f98;
-  const GATE_COLORS = [GATE_COLOR_PLUS, GATE_COLOR_MINUS, 0xffc93c, 0x4fd1a1, 0xa78bfa, 0xff9f5a, 0xf47fd0];
+  // 무지개 7색. 문(8세 이상)은 진한 gate 색, 계단은 연한 stair 색을 쓴다.
+  const RAINBOW = [
+    { name: '빨강', gate: 0xff5c72, stair: 0xff8a9b },
+    { name: '주황', gate: 0xff9640, stair: 0xffb27a },
+    { name: '노랑', gate: 0xffd02e, stair: 0xffe07a },
+    { name: '초록', gate: 0x45c97f, stair: 0x8fe3a5 },
+    { name: '파랑', gate: 0x3fb4ff, stair: 0x86cfff },
+    { name: '남색', gate: 0x4a62d8, stair: 0x93a5ff },
+    { name: '보라', gate: 0xb072f2, stair: 0xc79bff }
+  ];
 
   class DifficultyManager {
     static getAgeTier(age) {
@@ -288,7 +298,8 @@
 
     static getConfig(age, stage = 1) {
       const tier = this.getAgeTier(age);
-      const stageBonusSpeed = Math.min((stage - 1) * 8, 40);
+      const stageBonusSpeed = Math.min((stage - 1) * 8, 40); // 7세 이하만 쓴다
+      const ramp = this.getStageRamp(age, stage);
 
       switch (tier) {
         case 'toddler':
@@ -311,7 +322,7 @@
           return {
             tier: 'junior',
             tierName: '주니어 러너 (8~10세)',
-            forwardSpeed: 185 + stageBonusSpeed * 0.6,
+            forwardSpeed: 185 * ramp.speed,
             lateralSpeed: 440,
             allowedOperators: ['+', '-', '*'],
             maxMultiplier: 2,
@@ -319,7 +330,7 @@
             targetCrowdGoal: 36 + Math.min((stage - 1) * 5, 20),
             stairStepsCount: 7,           // 7색 무지개 계단
             obstacleSpawnRate: 0.55,
-            gatePairsCount: 12,
+            gatePairsCount: 12 + ramp.extraGates,
             maxDisplayCrowd: 85,
             description: '더하기, 빼기와 전략적인 2배(×2) 게이트를 조율하여 7 무지개 계단을 정복하세요!'
           };
@@ -328,7 +339,7 @@
           return {
             tier: 'middle',
             tierName: '어드밴스드 (11~13세)',
-            forwardSpeed: 215 + stageBonusSpeed * 0.8,
+            forwardSpeed: 215 * ramp.speed,
             lateralSpeed: 460,
             allowedOperators: ['+', '-', '*', '/'],
             maxMultiplier: 2,
@@ -337,7 +348,7 @@
             targetCrowdGoal: 50 + Math.min((stage - 1) * 6, 25),
             stairStepsCount: 7,           // 7색 무지개 계단
             obstacleSpawnRate: 0.68,
-            gatePairsCount: 14,
+            gatePairsCount: 14 + ramp.extraGates,
             maxDisplayCrowd: 100,
             description: '적극적인 뺄셈/나눗셈 게이트 속에서 최적의 경로를 찾아 7 무지개 계단 끝까지 돌파하세요!'
           };
@@ -347,7 +358,7 @@
           return {
             tier: 'pro',
             tierName: '마스터 러너 (14세 이상)',
-            forwardSpeed: 245 + stageBonusSpeed,
+            forwardSpeed: 245 * ramp.speed,
             lateralSpeed: 480,
             allowedOperators: ['+', '-', '*', '/'],
             maxMultiplier: 3,
@@ -356,7 +367,7 @@
             targetCrowdGoal: 65 + Math.min((stage - 1) * 8, 35),
             stairStepsCount: 7,           // 7색 무지개 계단
             obstacleSpawnRate: 0.78,
-            gatePairsCount: 16,
+            gatePairsCount: 16 + ramp.extraGates,
             maxDisplayCrowd: 120,
             description: '함정 나눗셈과 감점 게이트를 뚫고 7 무지개 계단 정상의 황금 보물상자를 획득하세요!'
           };
@@ -364,24 +375,25 @@
     }
 
     /**
-     * 문 색이 연산과 상관없이 섞일 확률. 나이와 스테이지가 오를수록 커진다.
-     * 7세 이하 0→35→70→100%, 8~10세 50→75→100%, 11세 이상 100%
+     * 8세 이상의 스테이지별 난이도. 짝수 스테이지에서 빨라지고, 홀수 스테이지에서 문이 1쌍 늘어 간격이 줄어든다.
+     * 9스테이지에서 멈춘다. (그 뒤로는 문을 보고 움직일 시간이 모자란다)
      */
-    static getColorMixChance(age, stage = 1) {
-      const up = Math.max(0, stage - 1);
-      switch (this.getAgeTier(age)) {
-        case 'toddler': return Math.min(1, up * 0.35);
-        case 'junior': return Math.min(1, 0.5 + up * 0.25);
-        default: return 1;
-      }
+    static getStageRamp(age, stage = 1) {
+      const step = { junior: 0.08, middle: 0.06, pro: 0.03 }[this.getAgeTier(age)] || 0;
+      const ups = step ? Math.min(Math.max(0, stage - 1), 8) : 0;
+      return {
+        speed: 1 + Math.ceil(ups / 2) * step,
+        extraGates: Math.floor(ups / 2), // 트랙 길이는 그대로라 문이 늘면 간격이 줄어든다
+        change: !step || stage < 2 || stage > 9 ? null : (stage % 2 === 0 ? 'speed' : 'gap')
+      };
     }
 
-    static pickGateStyle(age, stage, pair) {
-      if (Math.random() < this.getColorMixChance(age, stage)) {
-        const a = Math.floor(Math.random() * GATE_COLORS.length);
-        const b = (a + 1 + Math.floor(Math.random() * (GATE_COLORS.length - 1))) % GATE_COLORS.length;
+    static pickGateStyle(age, pair) {
+      if (this.getAgeTier(age) !== 'toddler') {
+        const a = Math.floor(Math.random() * RAINBOW.length);
+        const b = (a + 1 + Math.floor(Math.random() * (RAINBOW.length - 1))) % RAINBOW.length;
         // 하트 장식도 정답 단서가 되므로 양쪽에 똑같이 단다.
-        return { mixed: true, left: { color: GATE_COLORS[a], heart: true }, right: { color: GATE_COLORS[b], heart: true } };
+        return { mixed: true, left: { color: RAINBOW[a].gate, heart: true }, right: { color: RAINBOW[b].gate, heart: true } };
       }
       const plain = (side) => {
         const isPos = side.op === '+' || side.op === '*';
@@ -1958,9 +1970,11 @@
 
       this._buildTrack3D();
 
-      if (this.gates.some(g => g.style.mixed)) {
-        this.particles.spawnFloatingText(this.width / 2, this.height * 0.6, '🎨 숫자를 봐요!', '#ffffff');
-      }
+      const change = DifficultyManager.getStageRamp(this.age, this.stage).change;
+      const notice = change === 'speed' ? '⚡ 더 빨라졌어요!'
+        : change === 'gap' ? '🚪 문이 가까워졌어요!'
+        : this.gates[0].style.mixed ? '🎨 숫자를 봐요!' : null;
+      if (notice) this.particles.spawnFloatingText(this.width / 2, this.height * 0.6, notice, '#ffffff');
 
       this._emitHud(0);
     }
@@ -2005,7 +2019,7 @@
       for (let i = 1; i <= gatePairsCount; i++) {
         const z = i * gateInterval;
         const pair = validatedGatePairs[i - 1] || DifficultyManager.generateGatePair(this.age, this.stage, i);
-        const style = DifficultyManager.pickGateStyle(this.age, this.stage, pair);
+        const style = DifficultyManager.pickGateStyle(this.age, pair);
         const gateMesh = this._createGate3DMesh(pair, z, style);
         this.trackGroup.add(gateMesh);
 
@@ -2050,13 +2064,12 @@
       const stepHeight = 0.85;
 
       // 빨, 주, 노, 초, 파, 남, 보
-      const rainbowColors = [0xff8a9b, 0xffb27a, 0xffe07a, 0x8fe3a5, 0x86cfff, 0x93a5ff, 0xc79bff];
 
       for (let s = 0; s < stairStepsCount; s++) {
         const multiplier = 1.0 + (s + 1) * 0.5;
         const stairZ = stairBaseZ + s * stepDepth;
         const stairY = (s + 1) * stepHeight;
-        const stepColor = rainbowColors[s % rainbowColors.length];
+        const stepColor = RAINBOW[s % RAINBOW.length].stair;
 
         const stepGeo = new THREE.BoxGeometry(this.trackWidth * 0.92, stairY, stepDepth);
         const stepMat = new THREE.MeshStandardMaterial({

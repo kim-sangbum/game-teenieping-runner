@@ -1,6 +1,7 @@
 // 실제 키 입력으로 한 판을 끝까지 달리는 브라우저 시험.
-// PART=menu | lose | win 으로 나눠 동시에 돌릴 수 있다. (없으면 전부 차례로)
+// PART=menu | lose | win | hard 로 나눠 동시에 돌릴 수 있다. (없으면 전부 차례로)
 // 실행: PART=menu node ~/.claude/skills/dev-webgame-browser-test/scripts/tool.mjs run tests/play.mjs --site . --base /game-teenieping-runner/ --out test-results/menu
+import fs from 'node:fs';
 const E = 'window.TeeniepingRunner.engine';
 const U = 'window.TeeniepingRunner.userDb.getActiveUser()';
 
@@ -75,26 +76,39 @@ export default async (t) => {
   })()`);
   await t.check('승리 경로 9600판 모두 보장', bad === 0);
 
-  // 문 색: 낮은 단계는 색으로 구분되고, 높은 단계는 색·하트로 정답을 알 수 없어야 한다
+  // 문 색: 7세 이하는 파랑·빨강, 8세 이상은 색·하트로 정답을 알 수 없는 무지개 색
   const colors = await t.js(`(() => {
     const D = window.TeeniepingRunner.DifficultyManager;
     const pos = (s) => s.op === '+' || s.op === '*';
     const stat = (age, st) => {
-      const by = {}; let mixed = 0, n = 0, same = 0, heartTell = 0, plus = 0;
-      for (let k = 0; k < 1500; k++) for (const p of D.generateValidatedTrackGates(age, st)) {
-        const y = D.pickGateStyle(age, st, p); n++;
-        if (y.mixed) { mixed++; if (y.left.color === y.right.color) same++; if (y.left.heart !== y.right.heart) heartTell++; }
-        for (const s of ['left', 'right']) { const b = by[y[s].color] = by[y[s].color] || [0, 0]; b[0]++; if (pos(p[s])) { b[1]++; plus++; } }
+      const by = {}; let mixed = 0, n = 0, tell = 0, plus = 0;
+      for (let k = 0; k < 1000; k++) for (const p of D.generateValidatedTrackGates(age, st)) {
+        const y = D.pickGateStyle(age, p); n++;
+        if (y.mixed) { mixed++; if (y.left.color === y.right.color || y.left.heart !== y.right.heart) tell++; }
+        for (const s of ['left', 'right']) { const c = '#' + y[s].color.toString(16).padStart(6, '0'); const b = by[c] = by[c] || [0, 0]; b[0]++; if (pos(p[s])) { b[1]++; plus++; } }
       }
       const base = plus / (n * 2);
-      return { mix: mixed / n, same, heartTell, colors: Object.keys(by).length, bias: Math.max(...Object.values(by).map(b => Math.abs(b[1] / b[0] - base))) };
+      return { mix: mixed / n, tell, plusRate: Object.fromEntries(Object.entries(by).map(([c, b]) => [c, b[1] / b[0]])), bias: Math.max(...Object.values(by).map(b => Math.abs(b[1] / b[0] - base))) };
     };
-    return { kid1: stat(7, 1), kid2: stat(7, 2), kid4: stat(7, 4), jr1: stat(9, 1), mid1: stat(12, 1), pro1: stat(15, 1) };
+    const ramp = (age) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(st => { const c = D.getConfig(age, st); return { v: c.forwardSpeed, n: c.gatePairsCount }; });
+    return { kids: [[5, 1], [7, 1], [7, 6]].map(a => stat(...a)), older: [[8, 1], [9, 5], [12, 1], [15, 9]].map(a => stat(...a)), ramps: [8, 12, 15].map(ramp) };
   })()`);
-  console.error(JSON.stringify(colors));
-  await t.check('7세 1스테이지는 두 색 그대로', colors.kid1.mix === 0 && colors.kid1.colors === 2);
-  await t.check('단계가 오를수록 더 섞임', Math.abs(colors.kid2.mix - 0.35) < 0.03 && colors.kid4.mix === 1 && Math.abs(colors.jr1.mix - 0.5) < 0.03);
-  await t.check('다 섞이면 색으로 정답을 알 수 없음', [colors.kid4, colors.mid1, colors.pro1].every(c => c.colors === 7 && c.bias < 0.04 && c.same === 0 && c.heartTell === 0));
+  await t.check('7세 이하는 더하기 파랑·빼기 빨강', colors.kids.every(c => c.mix === 0 && JSON.stringify(Object.entries(c.plusRate).sort()) === '[["#4fc3f7",1],["#ff7f98",0]]'));
+  await t.check('8세 이상은 색으로 정답을 알 수 없음', colors.older.every(c => c.mix === 1 && c.tell === 0 && c.bias < 0.05));
+  await t.check('8세 이상 짝수 스테이지는 속도, 홀수는 문 간격', colors.ramps.every(r => r.slice(1).every((c, i) => {
+    const p = r[i], st = i + 2;
+    if (st > 9) return c.v === p.v && c.n === p.n;
+    return st % 2 === 0 ? c.v > p.v && c.n === p.n : c.v === p.v && c.n === p.n + 1;
+  })));
+
+  // design/design.md에 적힌 색이 실제 코드와 같은지
+  const doc = fs.readFileSync('design/design.md', 'utf8');
+  const src = ['js/app.bundle.js', 'css/style.css'].map(f => fs.readFileSync(f, 'utf8')).join('\n').toLowerCase();
+  const hexes = [...new Set(doc.toLowerCase().match(/#[0-9a-f]{6}/g))];
+  const lost = hexes.filter(h => !src.includes(h) && !src.includes('0x' + h.slice(1)));
+  if (lost.length) console.error('코드에 없는 색', lost);
+  const table = [...doc.matchAll(/^\| (빨강|주황|노랑|초록|파랑|남색|보라) \| `(#[0-9a-f]{6})`/gm)].map(m => m[2]).sort();
+  await t.check('design.md 색이 코드와 같음', hexes.length > 30 && !lost.length && colors.older.every(c => JSON.stringify(Object.keys(c.plusRate).sort()) === JSON.stringify(table)));
 
   // 선물
   const g0 = await t.js(`${U}.gold`);
@@ -159,6 +173,26 @@ export default async (t) => {
   await t.check('다시 하기 초기화', (await t.js(`${E}.crowdCount===1&&${E}.candyCount===0&&${E}.playerZ<3`)));
   await t.press('#btn-pause-game');
   await t.press('#btn-pause-lobby');
+  }
+
+  // PART=hard AGE=9 STAGE=9: 높은 단계를 끝까지 달려 본다. (나이와 스테이지는 저장소에 미리 넣는다)
+  if (process.env.PART === 'hard') {
+    const age = Number(process.env.AGE || 9), stage = Number(process.env.STAGE || 9);
+    await t.js(`(()=>{const k='hyper_run_users_v1';const d=JSON.parse(localStorage.getItem(k));const x=Object.values(d)[0];x.currentStage=${stage};x.age=${age};localStorage.setItem(k,JSON.stringify(d))})()`);
+    await t.reload();
+    await t.sleep(500);
+    await t.press('#btn-play');
+    await t.sleep(350);
+    await t.shot('hard-start', '출발 안내');
+    await t.check('실제 문 색이 무지개', await t.js(`${E}.age===${age}&&${E}.stage===${stage}&&${E}.gates.every(g=>g.style.mixed&&g.meshGroup.children[0].children[0].material.color.getHex()===g.style.left.color&&g.meshGroup.children[1].children[0].material.color.getHex()===g.style.right.color)`));
+    await run('win', { each: async (s, once) => {
+      await once('mid', s.state === 'RUNNING' && s.z > 90, () => t.shot('hard-mid', '중간'));
+      await once('stair', s.state === 'STAIR_PHASE' && s.stair === 3, () => t.shot('hard-stair', '계단'));
+    } });
+    const r = await t.js(`(()=>{const e=${E};return {state:e.state,n:e.crowdCount,hits:e.hits,stair:e.stairIndex,sec:e.runTimer}})()`);
+    console.error(JSON.stringify({ age, stage, ...r }));
+    await t.check('높은 단계도 정상 도달', r.stair === 7 && r.state === 'VICTORY');
+    return;
   }
 
   // 정상까지
