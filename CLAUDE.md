@@ -25,7 +25,7 @@ PART=menu node "$T" run tests/play.mjs --url https://kim-sangbum.github.io/game-
 ```
 
 - `menu`는 화면 조작과 규칙 검사(승리 경로, 문 색, 스테이지 난이도, `design.md` 색 일치)이고, `shop`은 상품 수·그림·구매·저장을 확인하고, `lose`/`win`/`hard`는 실제 키 입력으로 한 판을 달린다. `PART`를 빼면 `hard`를 뺀 전부를 차례로 돌린다.
-- 동시에 2개까지만 돌린다. 4개를 돌리면 게임이 느려져 `win`이 시험의 한 판 제한 시간(110초)을 넘겨 실패할 수 있다.
+- 동시에 2개까지만 돌린다. 4개를 돌리면 게임이 느려져 `win`이 시험의 한 판 제한 시간(150초)을 넘겨 실패할 수 있다.
 - 결과와 스크린샷은 `test-results/`(git 제외)에 남는다.
 
 배포: `main`에 push하면 `.github/workflows/pages.yml`이 `index.html`, `css/`, `js/`만 GitHub Pages에 올린다.
@@ -46,6 +46,7 @@ PART=menu node "$T" run tests/play.mjs --url https://kim-sangbum.github.io/game-
 - **두 겹의 화면:** 3D는 Three.js, 떠오르는 글자와 파티클은 2D 캔버스 `#particle-canvas`에 그린다. 3D 위치를 2D로 옮길 때는 `_toScreenPos`를 쓴다.
 - **좌우가 뒤집혀 있다.** 카메라가 +Z를 보므로 3D의 +X가 화면 왼쪽이다. `playerX`는 화면 기준(음수가 왼쪽)이라 3D 좌표와 비교할 때 `-this.playerX`를 쓴다.
 - **캐릭터**는 도형과 재질을 공유한다(`CrowdManager3D`의 `kit`). 꾸미기는 `lookFromUser`를 거쳐 게임, 로비·상점 미리보기, 상점 카드 그림(`ItemThumbs`)에 똑같이 적용된다.
+- **주인공은 `CrowdManager3D.pool[0]`**이다. 크기 1로 맨 앞에 서고 왕관(`setLeadCrown`)과 오라가 붙는다. 나머지는 `FRIEND_SCALE`(2/3) 크기로 뒤에 모인다.
 - **상점 상품**은 `ShopCatalog`의 한 줄이고, 마지막 값 `style`이 3D 모습을 정한다. 있는 모양에 색만 바꾼 상품은 줄만 추가하면 되고, 새 모양은 `Stickman3D._addCostume`에 `shape`를 추가한다. 장식은 `_bakeCostume`이 재질별로 합치므로 움직이는 장식은 여기에 넣지 않는다. 이미 판 상품의 `id`는 저장된 프로필이 쓰므로 바꾸거나 지우지 않는다.
 - **저장**은 `localStorage`의 `hyper_run_users_v1`, `hyper_run_active_user_id_v1`, `hyper_run_sound_v1`이다. 저장소가 막혀 있거나 값이 깨져도 게임이 떠야 한다.
 - `window.TeeniepingRunner = { engine, userDb, DifficultyManager }`는 시험이 상태를 읽는 통로다. 이름을 바꾸면 `tests/play.mjs`도 고친다.

@@ -1180,6 +1180,19 @@
     return g;
   }
 
+  // 여러 도형을 하나로 합친다. (위치와 법선만 쓰므로 무늬 없는 재질용)
+  function mergeGeometry(list) {
+    const parts = list.map(g => (g.index ? g.toNonIndexed() : g));
+    const merged = new THREE.BufferGeometry();
+    for (const name of ['position', 'normal']) {
+      const data = new Float32Array(parts.reduce((n, g) => n + g.attributes[name].array.length, 0));
+      let at = 0;
+      for (const g of parts) { data.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
+      merged.setAttribute(name, new THREE.BufferAttribute(data, 3));
+    }
+    return merged;
+  }
+
   function disposeTree(root) {
     root.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
@@ -1212,74 +1225,80 @@
     static getFaceTexture() {
       if (this._faceTexture) return this._faceTexture;
       const canvas = document.createElement('canvas');
-      canvas.width = 256; canvas.height = 256;
+      canvas.width = canvas.height = 512;
       const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, 256, 256);
+      ctx.scale(2, 2); // 아래 좌표는 256 기준
+      ctx.lineCap = 'round';
+      const oval = (x, y, rx, ry, fill, rot = 0) => {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+        ctx.fill();
+      };
 
-      const drawEye = (cx, cy) => {
+      for (const side of [-1, 1]) {
         ctx.save();
-        ctx.translate(cx, cy);
-        ctx.fillStyle = '#240046';
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 32, 46, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.translate(128 + side * 55, 126);
 
-        const grad = ctx.createLinearGradient(0, -42, 0, 42);
-        grad.addColorStop(0, '#5a189a');
-        grad.addColorStop(0.5, '#c77dff');
-        grad.addColorStop(1, '#ff70a6');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(0, 4, 28, 40, 0, 0, Math.PI * 2);
-        ctx.fill();
+        // 볼터치
+        const blush = ctx.createRadialGradient(side * 22, 50, 0, side * 22, 50, 25);
+        blush.addColorStop(0, 'rgba(255, 84, 140, 0.7)');
+        blush.addColorStop(1, 'rgba(255, 84, 140, 0)');
+        ctx.fillStyle = blush;
+        ctx.fillRect(side * 22 - 25, 25, 50, 50);
 
-        ctx.fillStyle = '#10002b';
-        ctx.beginPath();
-        ctx.ellipse(0, -2, 14, 22, 0, 0, Math.PI * 2);
-        ctx.fill();
+        // 큰 눈: 위는 진하고 아래로 갈수록 밝게
+        oval(0, 0, 33, 42, '#3a1248');
+        const iris = ctx.createLinearGradient(0, -34, 0, 38);
+        iris.addColorStop(0, '#5a1f7a');
+        iris.addColorStop(0.5, '#a955e0');
+        iris.addColorStop(1, '#ff9ad8');
+        oval(0, 3, 28, 36, iris);
+        oval(0, 0, 15, 21, '#2a0b38');
+        oval(0, 27, 15, 7, 'rgba(255, 225, 245, 0.75)');
 
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.ellipse(-7, -14, 9, 13, -0.3, 0, Math.PI * 2);
-        ctx.fill();
+        // 반짝임 (양쪽 눈 모두 같은 쪽에서 빛을 받는다)
+        oval(-10, -16, 12, 14, '#ffffff', -0.3);
+        oval(12, 12, 6.5, 7, '#ffffff');
+        oval(-13, 9, 3, 3.5, 'rgba(255, 255, 255, 0.9)');
 
-        ctx.beginPath();
-        ctx.arc(8, 12, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#240046';
+        // 속눈썹과 짧은 눈썹
+        ctx.strokeStyle = '#3a1248';
+        ctx.lineWidth = 5;
+        for (const [x1, y1, x2, y2] of [[27, -26, 37, -34], [32, -15, 43, -19]]) {
+          ctx.beginPath();
+          ctx.moveTo(side * x1, y1);
+          ctx.lineTo(side * x2, y2);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(90, 31, 90, 0.75)';
         ctx.lineWidth = 4.5;
-        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(0, -40, 32, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.arc(0, -40, 16, Math.PI * 1.25, Math.PI * 1.75);
         ctx.stroke();
         ctx.restore();
-      };
+      }
 
-      drawEye(78, 116);
-      drawEye(178, 116);
-
-      const drawBlush = (bx, by) => {
-        const bGrad = ctx.createRadialGradient(bx, by, 0, bx, by, 22);
-        bGrad.addColorStop(0, 'rgba(255, 75, 139, 0.75)');
-        bGrad.addColorStop(1, 'rgba(255, 75, 139, 0)');
-        ctx.fillStyle = bGrad;
+      // 활짝 웃는 입
+      const mouth = () => {
         ctx.beginPath();
-        ctx.arc(bx, by, 22, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(113, 163);
+        ctx.quadraticCurveTo(128, 169, 143, 163);
+        ctx.quadraticCurveTo(142, 185, 128, 185);
+        ctx.quadraticCurveTo(114, 185, 113, 163);
+        ctx.closePath();
       };
-
-      drawBlush(50, 156);
-      drawBlush(206, 156);
-
-      ctx.strokeStyle = '#4a0e4e';
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(120, 162, 7.5, 0, Math.PI * 0.95);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(136, 162, 7.5, 0.05, Math.PI);
+      mouth();
+      ctx.fillStyle = '#a3244f';
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      oval(128, 184, 9, 7, '#ff8fae');
+      ctx.restore();
+      mouth();
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#6b1a42';
+      ctx.lineWidth = 3;
       ctx.stroke();
 
       const texture = new THREE.CanvasTexture(canvas);
@@ -1354,10 +1373,22 @@
 
       const arm = new THREE.CylinderGeometry(0.045, 0.05, 0.26, 8);
       arm.translate(0, -0.13, 0);
+      const mitten = new THREE.SphereGeometry(0.072, 8, 6);
+      mitten.translate(0, -0.26, 0);
       const leg = new THREE.CylinderGeometry(0.05, 0.055, 0.26, 8);
       leg.translate(0, -0.13, 0);
-      const ear = new THREE.SphereGeometry(0.13, 12, 10);
-      ear.scale(1.0, 1.4, 0.7);
+      const foot = new THREE.SphereGeometry(0.09, 10, 7);
+      foot.scale(1, 0.72, 1.3);
+      foot.translate(0, -0.195, 0.035);
+      const ear = new THREE.SphereGeometry(0.14, 12, 9);
+      ear.scale(1.0, 1.35, 0.7);
+      const earIn = [-1, 1].map((side) => {
+        const e = new THREE.SphereGeometry(0.085, 10, 7);
+        e.scale(1, 1.35, 0.5);
+        e.rotateZ(-side * 0.35);
+        e.translate(side * 0.375, 0.12, 0.025);
+        return e;
+      });
 
       const wing = new THREE.Shape();
       wing.moveTo(0, 0);
@@ -1386,6 +1417,7 @@
         legs: std(look.body.legs || look.color),
         white: std('#ffffff', 0.1),
         gem: std('#ff3f8e', 0.5),
+        earIn: std('#ffd0e0', 0.2),
         gold: std('#ffd24d', 0.3),
         face: new THREE.MeshBasicMaterial({ map: this.getFaceTexture(), transparent: true, depthWrite: false }),
         wing: std(look.body.wing || '#ffffff', look.body.wing ? 0.12 : 0.4, { transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
@@ -1396,9 +1428,10 @@
         look, mat, paint, bodyR,
         geo: {
           head: new THREE.SphereGeometry(0.38, 20, 16),
-          face: new THREE.PlaneGeometry(0.66, 0.66),
+          // 얼굴은 머리를 따라 둥글게 붙인다. (옆에서 봐도 뜨지 않게)
+          face: new THREE.SphereGeometry(0.388, 14, 12, Math.PI * 0.15, Math.PI * 0.7, Math.PI * 0.17, Math.PI * 0.7),
           gem: extrude(heartShape(0.09), 0.03, 0.012),
-          ear, arm, leg, body: bodyGeo,
+          ear, earIn: mergeGeometry(earIn), arm: mergeGeometry([arm, mitten]), leg: mergeGeometry([leg, foot]), body: bodyGeo,
           bow: extrude(heartShape(0.08), 0.03, 0.01),
           wing: new THREE.ShapeGeometry(wing),
           shadow: new THREE.CircleGeometry(0.32, 12)
@@ -1625,8 +1658,8 @@
           const lens = a.lens === 'heart' ? heart(0.13) : a.lens === 'star' ? star(0.15)
             : a.lens === 'ring' ? g('lensRing', () => new THREE.TorusGeometry(0.115, 0.017, 8, 22))
               : g('lens', () => { const l = new THREE.CylinderGeometry(0.12, 0.12, 0.03, 18); l.rotateX(Math.PI / 2); return l; });
-          for (const s of [-1, 1]) add(headPivot, lens, ac, s * 0.13, 0.04, 0.41);
-          add(headPivot, g('bridge', () => new THREE.BoxGeometry(a.lens === 'ring' ? 0.06 : 0.7, 0.03, 0.03)), paint(a.frame), 0, 0.07, 0.39);
+          for (const s of [-1, 1]) scaled(add(headPivot, lens, ac, s * 0.16, 0.0, 0.4), 1.2, 1.2, 1);
+          add(headPivot, g('bridge', () => new THREE.BoxGeometry(a.lens === 'ring' ? 0.06 : 0.74, 0.03, 0.03)), paint(a.frame), 0, 0.03, 0.39);
           break;
         }
         case 'headphone': {
@@ -1741,13 +1774,7 @@
           byMat.get(o.material).push(g);
         });
         for (const [mat, list] of byMat) {
-          const merged = new THREE.BufferGeometry();
-          for (const name of ['position', 'normal']) {
-            const data = new Float32Array(list.reduce((n, g) => n + g.attributes[name].array.length, 0));
-            let at = 0;
-            for (const g of list) { data.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
-            merged.setAttribute(name, new THREE.BufferAttribute(data, 3));
-          }
+          const merged = mergeGeometry(list);
           kit.geo[`baked${parts.length}`] = merged; // kit을 버릴 때 함께 지워진다
           parts.push({ parent, geo: merged, mat });
         }
@@ -1783,10 +1810,11 @@
       const group = new THREE.Group();
 
       const headPivot = new THREE.Group();
-      headPivot.position.y = 0.92;
+      headPivot.position.y = 0.96;
+      headPivot.scale.setScalar(1.12);
       group.add(headPivot);
       add(headPivot, geo.head, mat.skin, 0, 0, 0);
-      add(headPivot, geo.face, mat.face, 0, 0.02, 0.385);
+      add(headPivot, geo.face, mat.face, 0, 0, 0);
       // 이마 하트: 모자를 쓰면 숨기고, 머리카락이 있으면 조금 앞으로 뺀다.
       const hairShape = look.hair.shape;
       const hairy = ['spiky', 'ponytail', 'bob', 'long', 'twin', 'bun', 'curly'].includes(hairShape);
@@ -1797,6 +1825,7 @@
       earLeft.rotation.z = 0.35;
       const earRight = add(headPivot, geo.ear, mat.skin, 0.36, 0.12, -0.05);
       earRight.rotation.z = -0.35;
+      add(headPivot, geo.earIn, mat.earIn, 0, 0, 0);
 
       add(group, geo.body, mat.dress, 0, 0.46, 0);
       add(group, geo.bow, look.outfit.bow ? kit.paint(look.outfit.bow, 0.25) : mat.white, 0, 0.6, 0.17);
@@ -1892,6 +1921,10 @@
     }
   }
 
+  // 숫자 문에서 늘어난 친구들의 크기 (주인공은 1)
+  const FRIEND_SCALE = 2 / 3;
+
+  // pool[0]이 주인공이다. 크게 맨 앞에 서고, 왕관도 주인공이 쓴다. 나머지는 작은 친구들이다.
   class CrowdManager3D {
     constructor(scene) {
       this.scene = scene;
@@ -1946,22 +1979,36 @@
 
       while (this.pool.length < visualCount) {
         const s = Stickman3D.createStickmanMesh(this.kit);
+        if (this.pool.length > 0) s.scale.setScalar(FRIEND_SCALE);
         this.pool.push(s);
         this.crowdGroup.add(s);
       }
 
       const goldenAngle = 2.39996;
-      const spacing = Math.min(0.52, 2.9 / Math.sqrt(visualCount));
+      const spacing = Math.min(0.38, 1.95 / Math.sqrt(visualCount));
+      const radius = Math.sqrt(visualCount) * spacing;
       const edge = 3.6; // 길 밖으로 나가지 않게
+      // 친구들은 주인공 뒤로 모인다. 환호할 때는 완전히 뒤로 물러나 주인공이 잘 보인다.
+      const wantBack = state === 'cheering' ? radius * 0.85 + 0.45 : Math.min(0.7, radius * 0.5) + 0.1;
+      this.back = this.back === undefined ? wantBack : this.back + (wantBack - this.back) * 0.08;
 
       for (let i = 0; i < this.pool.length; i++) {
         const s = this.pool[i];
         s.visible = i < visualCount;
         if (!s.visible) continue;
-        const r = Math.sqrt(i) * spacing;
-        const theta = i * goldenAngle;
-        const x = Math.max(-edge, Math.min(edge, Math.cos(theta) * r + centerX)) - centerX;
-        s.position.set(x, 0, Math.sin(theta) * (r * 0.85));
+        let x = 0;
+        let z = 0;
+        if (i > 0) {
+          const r = Math.sqrt(i) * spacing;
+          const theta = i * goldenAngle;
+          x = Math.cos(theta) * r;
+          z = Math.sin(theta) * r * 0.85 - this.back;
+          // 주인공 자리는 비워 둔다.
+          const d = Math.hypot(x, z) || 1;
+          if (d < 0.68) { x *= 0.68 / d; z *= 0.68 / d; }
+          x = Math.max(-edge, Math.min(edge, x + centerX)) - centerX;
+        }
+        s.position.set(x, 0, z);
         Stickman3D.updateStickmanAnimation(s, runTimer, state);
       }
       if (this.aura) this.aura.rotation.y = runTimer * 2;
@@ -3439,7 +3486,7 @@
           this.chestLidPivot.rotation.x += dt * 4.2;
         }
 
-        // [왕관 연출 & 폭죽 피날레] 상자 속에서 황금 왕관이 떠올라 선두 티니핑 머리로 날아가 씌워짐
+        // [왕관 연출 & 폭죽 피날레] 상자 속에서 황금 왕관이 떠올라 주인공 머리로 날아가 씌워짐
         if (this.floatingCrown) {
           if (this.cinematicTimer < 0.8) {
             // 상자에서 수직으로 떠오름
@@ -3447,11 +3494,11 @@
             this.floatingCrown.position.y += dt * 2.2;
             this.floatingCrown.rotation.y += dt * 4.5;
           } else if (this.cinematicTimer < 1.7) {
-            // 선두 티니핑 머리 위치로 비행
+            // 주인공 머리 위치로 비행
             const progress = (this.cinematicTimer - 0.8) / 0.9;
             // 왕관은 상자 그룹의 자식이라 상자 기준 좌표로 움직인다.
             const startPos = new THREE.Vector3(0, 2.5, 0);
-            const targetPos = new THREE.Vector3(0, 1.4, this.playerZ - this.chestZ);
+            const targetPos = new THREE.Vector3(0, 1.45, this.playerZ - this.chestZ);
             this.floatingCrown.position.lerpVectors(startPos, targetPos, progress);
             this.floatingCrown.position.y += Math.sin(progress * Math.PI) * 0.8;
             this.floatingCrown.rotation.y += dt * 6.0;

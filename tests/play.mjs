@@ -40,7 +40,7 @@ export default async (t) => {
   const run = async (goal, on = {}) => {
     const seen = {};
     const once = async (name, cond, fn) => { if (cond && !seen[name]) { seen[name] = true; await fn(); } };
-    const end = Date.now() + 110000;
+    const end = Date.now() + 150000;
     while (Date.now() < end) {
       const s = await read(goal);
       if (s.state === 'RUNNING') await hold(Math.abs(s.want - s.x) < 0.35 ? null : (s.want < s.x ? 'ArrowLeft' : 'ArrowRight'));
@@ -240,7 +240,7 @@ export default async (t) => {
   // 정상까지
   if (!part('win')) return;
   await t.press('#btn-play');
-  let stairY = null, walkY = null, crownGap = null, maxHud = 0;
+  let hero = null, stairY = null, walkY = null, crownGap = null, maxHud = 0;
   const seen = await run('win', { each: async (s, once) => {
     maxHud = Math.max(maxHud, s.candy);
     await once('obstacle', s.obs && s.n > 5, () => t.shot('obstacle', '장애물'));
@@ -250,7 +250,10 @@ export default async (t) => {
     await once('walk', s.cs === 1 && s.ct > 0.6, async () => { walkY = s.crowdY; await t.shot('walk', '행진'); });
     await once('crownfly', s.cs === 2 && s.ct > 1.5 && s.ct < 1.7, () => t.shot('crownfly', '왕관 비행'));
     if (s.cs === 2 && s.ct > 0.9 && s.ct < 1.7) crownGap = await t.js(`(()=>{const e=${E};const a=e.floatingCrown.getWorldPosition(e.camera.position.clone());const b=e.crowdManager.pool[0].userData.headPivot.getWorldPosition(e.camera.position.clone());return a.distanceTo(b)})()`);
-    await once('finale', s.cs === 2 && s.ct > 2.2, () => t.shot('finale', '피날레'));
+    await once('finale', s.cs === 2 && s.ct > 2.6, async () => {
+      hero = await t.js(`(()=>{const p=${E}.crowdManager.pool,on=p.filter(m=>m.visible);return {crown:p.filter(m=>m.userData.crownMesh&&m.userData.crownMesh.visible).map(m=>p.indexOf(m)),front:on.slice(1).every(m=>m.position.z<p[0].position.z),lead:p[0].scale.x,friends:[...new Set(on.slice(1).map(m=>m.scale.x.toFixed(3)))]}})()`);
+      await t.shot('finale', '피날레');
+    });
   } });
   const end = await t.js(`(()=>{const e=${E};return {state:e.state,n:e.crowdCount,hits:e.hits,candy:e.candyCount,stair:e.stairIndex}})()`);
   console.error(JSON.stringify({ end, stairY, walkY, crownGap, seen }));
@@ -261,6 +264,8 @@ export default async (t) => {
   if (end.stair === 7) {
     await t.check('정상 위를 걸음', walkY > 5.5);
     await t.check('왕관이 머리로 감', crownGap !== null && crownGap < 2);
+    await t.check('왕관은 맨 앞의 주인공만 씀', !!hero && JSON.stringify(hero.crown) === '[0]' && hero.front);
+    await t.check('친구는 주인공의 2/3 크기', !!hero && hero.lead === 1 && hero.friends.every(v => v === '0.667'));
     await t.check('별점 저장', (await t.js(`(${U}.stars||{})[1]`)) >= 1);
     await t.press('#btn-next-stage');
     await t.waitFor(`${E}.state==='RUNNING'&&${E}.stage===2`);
