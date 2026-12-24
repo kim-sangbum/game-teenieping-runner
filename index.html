@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>티니핑 러너: 무지개 7계단과 황금 왕관</title>
+  <meta name="theme-color" content="#ffe3ef">
+  <meta name="description" content="숫자 문을 골라 친구를 모으고 무지개 계단을 오르는 러닝 게임">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%96%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,9 +21,9 @@
             <span id="lobby-user-name" class="user-name-title">러너_01</span>
             <span id="lobby-user-age" class="user-age-pill">7세</span>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <button id="btn-edit-age" class="btn-mini-link">연령 변경</button>
-            <button id="btn-change-user" class="btn-mini-link">유저 전환</button>
+          <div class="mini-link-row">
+            <button id="btn-edit-age" class="btn-mini-link">나이 바꾸기</button>
+            <button id="btn-change-user" class="btn-mini-link">프로필</button>
           </div>
         </div>
         <div class="currency-bar">
@@ -32,49 +35,56 @@
             <span>💎</span>
             <span id="currency-gem">10</span>
           </div>
-          <button id="btn-toggle-sound" class="btn-sound-toggle" title="사운드 켜기/끄기">🔊</button>
+          <button id="btn-toggle-sound" class="btn-sound btn-sound-toggle" aria-label="소리 켜기/끄기"><span class="sound-icon">🔊</span></button>
         </div>
       </div>
 
       <!-- 중앙 타이틀 및 난이도 카드 -->
       <div class="lobby-center">
         <div class="game-title-group">
-          <h1>TEENIEPING RUNNER</h1>
-          <p class="game-subtitle">💖 캐치! 티니핑 사칙연산 무지개 러닝 💖</p>
+          <h1>티니핑 러너</h1>
+          <p class="game-subtitle">숫자 문을 골라 친구를 모아요</p>
         </div>
 
-        <!-- 동적 난이도 조절(DDA) 안내 카드 -->
+        <!-- 내 캐릭터 3D 미리보기 (상점을 열면 캔버스가 상점으로 옮겨 간다) -->
+        <div class="lobby-stage">
+          <div id="lobby-preview-slot" class="preview-slot">
+            <canvas id="character-preview" aria-label="내 캐릭터"></canvas>
+          </div>
+          <button id="btn-gift" class="btn-gift hidden">🎁 오늘의 선물</button>
+        </div>
+
+        <!-- 난이도 카드 -->
         <div class="difficulty-preview-card">
-          <div class="card-header-label">동적 난이도 시스템 (DDA)</div>
           <div id="lobby-tier-badge" class="tier-badge toddler">새싹 키즈 (7세 이하)</div>
           <p id="lobby-tier-desc" class="tier-desc-text">
             곱셈/나눗셈 없이 오직 직관적인 덧셈(+)과 뺄셈(-) 판넬만 등장합니다!
           </p>
 
-          <!-- 빠른 연령대 선택 칩 (DDA 즉시 검증용) -->
+          <!-- 빠른 연령대 선택 칩  -->
           <div class="quick-age-row">
-            <span class="quick-age-label">난이도 빠른 전환:</span>
             <div class="quick-age-buttons">
-              <button class="btn-quick-age" data-age="6">🍼 6세 키즈</button>
-              <button class="btn-quick-age" data-age="9">🎒 9세 주니어</button>
-              <button class="btn-quick-age" data-age="12">⚡ 12세 중등</button>
-              <button class="btn-quick-age" data-age="15">🔥 15세 마스터</button>
+              <button class="btn-quick-age" data-age="6">🍼 6세</button>
+              <button class="btn-quick-age" data-age="9">🎒 9세</button>
+              <button class="btn-quick-age" data-age="12">⚡ 12세</button>
+              <button class="btn-quick-age" data-age="15">🔥 15세</button>
             </div>
           </div>
         </div>
 
         <div class="stage-info-row">
-          <span id="lobby-stage-badge">Stage 1</span>
-          <span>최고 점수: <strong id="lobby-high-score">0</strong></span>
+          <span id="lobby-stage-badge">스테이지 1</span>
+          <span>⭐ <strong id="lobby-stars">0</strong></span>
+          <span>최고 점수 <strong id="lobby-high-score">0</strong></span>
         </div>
       </div>
 
       <!-- 하단 버튼 영역 -->
       <div class="lobby-footer">
-        <button id="btn-play" class="btn-primary-play">🚀 게임 시작</button>
+        <button id="btn-play" class="btn-primary-play">게임 시작</button>
         <button id="btn-open-shop" class="btn-secondary-action">
-          <span>🛍️</span>
-          <span>커스터마이징 상점 (데이터 검증)</span>
+          <span>🎀</span>
+          <span>꾸미기 상점</span>
         </button>
       </div>
     </div>
@@ -85,15 +95,22 @@
       <div class="in-game-hud">
         <div class="hud-top-row">
           <div id="hud-stage" class="hud-stage-badge">STAGE 1</div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <button id="btn-pause-game" class="btn-pause-icon" title="일시정지 (ESC)">⏸️</button>
+          <div class="hud-right">
+            <span id="hud-shield" class="hud-chip hidden" aria-label="하트 보호막">💗</span>
+            <span id="hud-magnet" class="hud-chip hidden">🧲 6</span>
+            <span class="hud-chip">⭐ <span id="hud-candy">0</span></span>
+            <button id="btn-pause-game" class="btn-pause-icon" aria-label="일시정지 (ESC)">⏸</button>
           </div>
         </div>
         <div class="hud-progress-wrap">
           <div class="hud-progress-bar">
             <div id="hud-progress-fill"></div>
           </div>
-          <div id="hud-goal-target" class="hud-goal-target">목표: 30명</div>
+          <div class="hud-sub-row">
+            <span class="hud-fever-label">🌈 피버</span>
+            <div class="hud-fever-bar"><div id="hud-fever-fill"></div></div>
+            <div id="hud-goal-target" class="hud-goal-target">목표 30명</div>
+          </div>
         </div>
       </div>
 
@@ -106,7 +123,7 @@
         </div>
       </div>
 
-      <div class="hud-swipe-guide">↔ 좌우 화살표 키 또는 화면 드래그로 조작하세요</div>
+      <div class="hud-swipe-guide">↔ 화면을 밀거나 화살표 키로 움직여요</div>
 
       <!-- 3D 렌더러 & 2D 파티클 오버레이 영역 -->
       <div id="game-canvas-container">
@@ -117,12 +134,13 @@
     <!-- 2.5 일시정지 모달 -->
     <div id="modal-pause" class="modal-overlay hidden">
       <div class="modal-card" style="text-align: center;">
-        <div class="result-title" style="color: var(--primary); margin-bottom: 8px;">⏸️ 게임 일시정지</div>
-        <p style="color: var(--text-sub); font-size: 0.9rem; margin-bottom: 20px;">잠시 숨을 고르고 계속 달려보세요!</p>
+        <div class="result-title partial">잠깐 쉬어요</div>
+        <p class="pause-text">준비되면 이어서 달려요!</p>
         <div class="result-actions">
-          <button id="btn-resume-game" class="btn-primary-play">▶️ 계속하기</button>
+          <button id="btn-resume-game" class="btn-primary-play">계속하기</button>
           <button id="btn-pause-retry" class="btn-secondary-action">🔄 다시 시작</button>
-          <button id="btn-pause-lobby" class="btn-secondary-action">🏠 로비로 이동</button>
+          <button class="btn-sound btn-secondary-action"><span class="sound-icon">🔊</span> 소리</button>
+          <button id="btn-pause-lobby" class="btn-secondary-action">🏠 처음으로</button>
         </div>
       </div>
     </div>
@@ -134,45 +152,52 @@
           <div id="result-title" class="result-title success">🎉 스테이지 완료!</div>
           <div id="result-subtitle" class="result-subtitle">계단 꼭대기 보물상자를 획득했습니다!</div>
 
+          <div id="result-stars" class="result-stars" role="img"></div>
+
           <div class="result-stat-grid">
             <div class="stat-box">
-              <span class="stat-label">도달 계단</span>
+              <span class="stat-label">올라간 계단</span>
               <span id="result-stairs" class="stat-value">6 / 6 칸</span>
             </div>
             <div class="stat-box">
-              <span class="stat-label">최종 랭킹 점수</span>
+              <span class="stat-label">점수</span>
               <span id="result-score" class="stat-value">120</span>
             </div>
             <div class="stat-box">
-              <span class="stat-label">획득 골드</span>
+              <span class="stat-label">받은 골드</span>
               <span id="result-gold" class="stat-value gold">+250</span>
             </div>
             <div class="stat-box">
-              <span class="stat-label">획득 보물</span>
+              <span class="stat-label">받은 보석</span>
               <span id="result-gems" class="stat-value gem">+5</span>
             </div>
           </div>
 
+          <p id="result-candy" class="result-candy"></p>
+
           <div class="result-actions">
-            <button id="btn-next-stage" class="btn-primary-play">다음 스테이지 ▶</button>
-            <button id="btn-retry" class="btn-secondary-action">다시 시도 (Retry)</button>
-            <button id="btn-lobby" class="btn-secondary-action">로비로 이동</button>
+            <button id="btn-next-stage" class="btn-primary-play">다음 스테이지</button>
+            <button id="btn-retry" class="btn-secondary-action">🔄 다시 하기</button>
+            <button id="btn-lobby" class="btn-secondary-action">🏠 처음으로</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 4. 커스터마이징 상점 모달 (데이터 구조 및 상태 관리용) -->
+    <!-- 4. 꾸미기 상점 모달 -->
     <div id="modal-shop" class="modal-overlay hidden">
       <div class="modal-card">
         <div class="modal-header">
-          <div class="modal-title">🛍️ 커스터마이징 상점</div>
-          <button id="btn-close-shop" class="btn-close-modal">&times;</button>
+          <div class="modal-title">🎀 꾸미기 상점</div>
+          <button id="btn-close-shop" class="btn-close-modal" aria-label="닫기">&times;</button>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-bottom: 10px; font-weight: 800; font-size: 0.9rem;">
-          <span style="color: var(--accent);">🪙 <span id="shop-gold">0</span></span>
-          <span style="color: #a855f7;">💎 <span id="shop-gem">0</span></span>
+        <div class="shop-top">
+          <div id="shop-preview-slot" class="preview-slot"></div>
+          <div class="shop-money">
+            <span class="currency-badge gold">🪙 <span id="shop-gold">0</span></span>
+            <span class="currency-badge gem">💎 <span id="shop-gem">0</span></span>
+          </div>
         </div>
 
         <div id="shop-category-tabs" class="shop-tabs-row">
@@ -189,27 +214,29 @@
     <div id="modal-user-select" class="modal-overlay hidden">
       <div class="modal-card">
         <div class="modal-header">
-          <div class="modal-title">👤 유저 선택 및 등록</div>
-          <button id="btn-close-user-modal" class="btn-close-modal">&times;</button>
+          <div class="modal-title">🧚 프로필</div>
+          <button id="btn-close-user-modal" class="btn-close-modal" aria-label="닫기">&times;</button>
         </div>
 
-        <div class="card-header-label">기존 계정 선택</div>
+        <div class="card-header-label">프로필 고르기</div>
         <div id="user-list-container" class="user-list-box">
           <!-- 유저 목록 -->
         </div>
 
         <div class="user-create-box">
-          <div class="card-header-label">새 유저 등록 (연령 필수)</div>
+          <div class="card-header-label">새 프로필 만들기</div>
           <div class="input-row">
-            <input id="input-new-user-name" type="text" class="input-field" placeholder="유저 닉네임" maxlength="12">
+            <input id="input-new-user-name" type="text" class="input-field" placeholder="이름" maxlength="12">
             <input id="input-new-user-age" type="number" class="input-field age-input" placeholder="나이" min="3" max="100" value="7">
           </div>
-          <button id="btn-create-user" class="btn-secondary-action" style="background: var(--primary); color: #000; font-weight: 800;">
-            새 프로필 생성
+          <button id="btn-create-user" class="btn-secondary-action accent">
+            만들기
           </button>
         </div>
       </div>
     </div>
+
+    <div id="toast" class="toast" role="status"></div>
 
   </div>
 
