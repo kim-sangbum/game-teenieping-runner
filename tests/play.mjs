@@ -1,5 +1,5 @@
 // 실제 키 입력으로 한 판을 끝까지 달리는 브라우저 시험.
-// PART=menu | lose | win | hard 로 나눠 동시에 돌릴 수 있다. (없으면 전부 차례로)
+// PART=menu | shop | lose | win | hard 로 나눠 동시에 돌릴 수 있다. (없으면 전부 차례로)
 // 실행: PART=menu node ~/.claude/skills/dev-webgame-browser-test/scripts/tool.mjs run tests/play.mjs --site . --base /game-teenieping-runner/ --out test-results/menu
 import fs from 'node:fs';
 const E = 'window.TeeniepingRunner.engine';
@@ -158,6 +158,48 @@ export default async (t) => {
   await t.check('로비로 나가면 게임이 멈춤', (await t.js(`${E}.state`)) === 'READY' && !(await t.visible('#modal-result')));
   await t.check('재화 그대로', (await t.js(`JSON.stringify([${U}.gold, ${U}.totalRuns])`)) === before);
 
+  }
+
+  // 상점: 종류마다 20개 넘게 팔고, 산 것이 3D 모습에 보이는지
+  if (part('shop')) {
+    const S = 'window.TeeniepingRunner.ShopCatalog';
+    const shop = await t.js(`(() => {
+      const by = {}; for (const i of ${S}) (by[i.category] = by[i.category] || []).push(i);
+      return { sale: Object.values(by).map(l => l.filter(i => !i.isDefault && i.price > 0).length),
+        ids: new Set(${S}.map(i => i.id)).size === ${S}.length,
+        looks: Object.values(by).every(l => new Set(l.map(i => JSON.stringify(i.style))).size === l.length && new Set(l.map(i => i.name)).size === l.length),
+        old: ['gender_boy','gender_girl','skin_peach','skin_lemon','skin_rose','skin_obsidian','hair_spiky','hair_ponytail','hair_cap','outfit_hoodie','outfit_cape','outfit_royal','acc_glasses','acc_headphone','acc_crown','aura_spark','aura_hearts','aura_starlight'].every(id => ${S}.some(i => i.id === id)) };
+    })()`);
+    console.error(JSON.stringify(shop));
+    await t.check('6종류 모두 20개 이상 판매', shop.sale.length === 6 && shop.sale.every(n => n >= 20));
+    await t.check('상품이 서로 다르고 예전 상품도 그대로', shop.ids && shop.looks && shop.old);
+
+    await t.js(`window.TeeniepingRunner.userDb.addCurrency(${U}.id, 99999, 999)`);
+    await t.press('#btn-open-shop');
+    for (let tab = 1; tab <= 6; tab++) {
+      await t.press(`.shop-tab:nth-child(${tab})`);
+      // 그림이 다 그려질 때까지 기다린 뒤, 비어 있거나 똑같은 그림이 없는지 본다
+      await t.waitFor(`[...document.querySelectorAll('.item-thumb')].every(c => c.getContext('2d').getImageData(88, 88, 1, 1).data[3] > 0)`, { timeout: 15000 });
+      await t.shot(`shop${tab}`);
+      await t.check(`${tab}번 탭 그림이 모두 다름`, await t.js(`(()=>{const l=[...document.querySelectorAll('.item-thumb')].map(c=>c.toDataURL());return new Set(l).size===l.length})()`));
+      const last = await t.js(`(()=>{const g=document.querySelector('#shop-items-grid');g.scrollTop=1e6;const c=${S}.filter(i=>i.category===${S}.find(j=>j.name===g.querySelector('.item-name').textContent).category).pop();return {id:c.id,cat:c.category,top:g.scrollTop}})()`);
+      await t.press('.shop-item-card:last-child .btn-item-action');
+      await t.check(`${last.id} 구매·장착`, await t.js(`${U}.customization['${last.cat}']==='${last.id}'&&${U}.inventory.includes('${last.id}')`));
+      await t.check('산 뒤에도 보던 자리 그대로', Math.abs((await t.js(`document.querySelector('#shop-items-grid').scrollTop`)) - last.top) < 3);
+    }
+    await t.sleep(500);
+    await t.shot('shop-all', '마지막 상품 모두 장착');
+    await t.press('#btn-close-shop');
+    await t.reload();
+    await t.sleep(500);
+    await t.press('#btn-play');
+    await t.sleep(900);
+    await t.check('게임 속 캐릭터에 반영', await t.js(`(()=>{const l=${E}.crowdManager.kit.look,o=${S},g=(c)=>JSON.stringify(o.filter(i=>i.category===c).pop().style);return JSON.stringify(l.hair)===g('hairStyle')&&JSON.stringify(l.outfit)===g('outfit')&&JSON.stringify(l.accessory)===g('accessory')&&JSON.stringify(l.body)===g('gender')&&JSON.stringify(l.aura)===g('aura')&&l.color===o.filter(i=>i.category==='skinTone').pop().style.color})()`));
+    await t.check('장식이 많아도 캐릭터 하나가 32조각 이하', await t.js(`(()=>{let n=0;${E}.crowdManager.pool[0].traverse(o=>{if(o.isMesh)n++});return n<=32})()`));
+    await t.shot('shop-run', '꾸민 채로 달리기');
+    await t.press('#btn-pause-game');
+    await t.press('#btn-pause-lobby');
+    if (process.env.PART === 'shop') return;
   }
 
   // 일부러 지기

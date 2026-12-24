@@ -708,46 +708,38 @@ input:focus-visible {
 
 .shop-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .shop-item-card {
   background: var(--bg);
   border: 3px solid transparent;
   border-radius: 18px;
-  padding: 10px;
+  padding: 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .shop-item-card.equipped { border-color: #ff8fb8; }
 
 .item-preview {
-  height: 42px;
-  display: flex;
-  align-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #d2efff, #ffe6f2);
 }
 
-.color-chip {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 3px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(160, 30, 85, 0.2);
-}
-
-.item-icon-box { font-size: 1.8rem; }
-.item-name { font-size: 0.9rem; font-weight: 800; }
-
-.item-desc {
-  font-size: 0.78rem;
-  color: var(--text-sub);
-  line-height: 1.35;
-}
+.item-thumb { display: block; width: 100%; height: 100%; }
+.item-name { font-size: 0.82rem; font-weight: 800; line-height: 1.25; }
 
 .item-action-area { width: 100%; margin-top: auto; }
 
@@ -763,6 +755,12 @@ input:focus-visible {
 .btn-item-action.buy { background: #ffe27a; }
 .btn-item-action.equip { background: var(--primary); color: #ffffff; }
 .btn-item-action.equipped { background: var(--primary-soft); color: var(--text-sub); cursor: default; }
+
+/* 미리보기와 탭은 두고 상품만 스크롤한다. 낮은 화면에서는 창 전체를 스크롤한다. */
+#modal-shop .modal-card { height: 94%; }
+@media (max-height: 560px) {
+  #modal-shop .shop-grid { flex: none; overflow: visible; }
+}
 
 /* 프로필 */
 .user-list-box {

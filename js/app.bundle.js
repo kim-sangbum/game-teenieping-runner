@@ -30,36 +30,182 @@
     AURA: 'aura'
   };
 
+  // 상품 목록. style은 3D 모습(createKit·_addCostume·createAura)이 그대로 읽는 값이다.
+  // [id, 이름, 설명, 값(숫자는 골드, gem(n)은 보석), style]
+  const gem = (n) => ({ gem: n });
+  const goods = (category, rows) => rows.map(([id, name, description, price, style], i) => ({
+    id, category, name, description, style,
+    priceType: price.gem ? 'gem' : 'gold', price: price.gem || price, isDefault: i === 0
+  }));
+
   const ShopCatalog = [
-    { id: 'gender_neutral', category: CustomizationCategory.GENDER, name: '기본 요정', description: '동글동글 기본 드레스', priceType: 'gold', price: 0, isDefault: true, icon: '🧚' },
-    { id: 'gender_boy', category: CustomizationCategory.GENDER, name: '씩씩한 바지', description: '활기찬 반바지 스타일', priceType: 'gold', price: 100, isDefault: false, icon: '🩳' },
-    { id: 'gender_girl', category: CustomizationCategory.GENDER, name: '풍성한 드레스', description: '퍼지는 치마와 머리 리본', priceType: 'gold', price: 100, isDefault: false, icon: '👗' },
+    ...goods(CustomizationCategory.GENDER, [
+      ['gender_neutral', '기본 요정', '동글동글 기본 드레스', 0, {}],
+      ['gender_boy', '씩씩한 바지', '활기찬 반바지 스타일', 100, { top: 0.15, bottom: 0.2 }],
+      ['gender_girl', '풍성한 드레스', '퍼지는 치마와 머리 리본', 100, { bottom: 0.37, bow: '#ff5f9e' }],
+      ['body_ball', '통통 볼', '공처럼 동그란 몸', 150, { ball: true }],
+      ['body_leggings', '민트 레깅스', '반바지에 민트 레깅스', 150, { top: 0.15, bottom: 0.2, legs: '#5fcfae' }],
+      ['body_stockings', '보라 스타킹', '드레스에 보라 스타킹', 150, { bottom: 0.33, legs: '#a78bfa' }],
+      ['body_bigbow', '하늘 리본 드레스', '하늘색 큰 리본', 200, { bottom: 0.37, bow: '#4fb8ff' }],
+      ['body_bunnytail', '토끼 꼬리', '몽실몽실 하얀 꼬리', 250, { tail: 'fluff', tailColor: '#ffffff' }],
+      ['body_beartail', '곰돌이 몸', '동그란 몸과 짧은 꼬리', 250, { ball: true, tail: 'fluff', tailColor: '#b87a4b' }],
+      ['body_cattail', '고양이 꼬리', '살랑살랑 긴 꼬리', 300, { top: 0.14, bottom: 0.23, tail: 'long', tailColor: '#6b5a72' }],
+      ['body_tigertail', '치즈냥 꼬리', '노란 치즈 고양이 꼬리', 300, { bottom: 0.33, tail: 'long', tailColor: '#ffa940' }],
+      ['body_foxtail', '여우 꼬리', '끝이 하얀 폭신 꼬리', 350, { tail: 'fox', tailColor: '#ff8a3d' }],
+      ['body_snowfox', '눈여우 꼬리', '하늘빛 겨울 여우', 400, { bottom: 0.33, tail: 'fox', tailColor: '#a9dcff' }],
+      ['body_squirrel', '다람쥐 꼬리', '돌돌 말린 큰 꼬리', 400, { top: 0.15, bottom: 0.22, tail: 'curl', tailColor: '#b8743f' }],
+      ['body_dino', '아기 공룡', '초록 꼬리와 초록 발', 450, { ball: true, tail: 'dino', tailColor: '#5cc774', legs: '#5cc774' }],
+      ['wing_pink', '분홍 나비 날개', '커다란 분홍 날개', 400, { wing: '#ff7fb5', wingSize: 1.6 }],
+      ['wing_blue', '파랑 나비 날개', '커다란 파랑 날개', 400, { wing: '#4fb8ff', wingSize: 1.6 }],
+      ['wing_lemon', '레몬 나비 날개', '커다란 노랑 날개', 400, { wing: '#ffd02e', wingSize: 1.6 }],
+      ['wing_mint', '숲속 요정 날개', '민트 날개와 드레스', 450, { bottom: 0.33, wing: '#4fd1a1', wingSize: 1.5 }],
+      ['wing_bat', '꼬마 박쥐', '보라 날개와 바지', gem(6), { top: 0.15, bottom: 0.21, wing: '#6a4a9c', wingSize: 1.7, legs: '#6a4a9c' }],
+      ['wing_angel', '천사 날개', '크고 새하얀 날개', gem(8), { bottom: 0.33, wing: '#ffffff', wingSize: 2.1 }],
+      ['wing_gold', '황금 날개', '반짝이는 황금 날개', gem(12), { wing: '#ffc22e', wingSize: 2.0 }],
+      ['wing_dragon', '꼬마 용', '빨간 날개와 용 꼬리', gem(15), { ball: true, wing: '#ff5c5c', wingSize: 1.9, tail: 'dino', tailColor: '#ff7a5c', legs: '#ff7a5c' }]
+    ]),
 
-    { id: 'skin_default', category: CustomizationCategory.SKIN_TONE, name: '하츄핑 핑크', description: '하츄핑 시그니처 핑크', priceType: 'gold', price: 0, isDefault: true, color: '#ff9ebb' },
-    { id: 'skin_peach', category: CustomizationCategory.SKIN_TONE, name: '조아핑 피치', description: '따뜻한 살구빛 컬러', priceType: 'gold', price: 150, isDefault: false, color: '#ffcba4' },
-    { id: 'skin_lemon', category: CustomizationCategory.SKIN_TONE, name: '방글핑 옐로우', description: '빛나는 레몬 컬러', priceType: 'gold', price: 200, isDefault: false, color: '#ffe066' },
-    { id: 'skin_rose', category: CustomizationCategory.SKIN_TONE, name: '믿어핑 로즈', description: '화사한 로즈빛 컬러', priceType: 'gold', price: 250, isDefault: false, color: '#ff4b8b' },
-    { id: 'skin_obsidian', category: CustomizationCategory.SKIN_TONE, name: '매지컬 라벤더', description: '신비로운 연보라 컬러', priceType: 'gem', price: 5, isDefault: false, color: '#b79cf0' },
+    ...goods(CustomizationCategory.SKIN_TONE, [
+      ['skin_default', '하츄핑 핑크', '하츄핑 시그니처 핑크', 0, { color: '#ff9ebb' }],
+      ['skin_peach', '조아핑 피치', '따뜻한 살구빛 컬러', 150, { color: '#ffcba4' }],
+      ['skin_lemon', '방글핑 옐로우', '빛나는 레몬 컬러', 200, { color: '#ffe066' }],
+      ['skin_rose', '믿어핑 로즈', '화사한 로즈빛 컬러', 250, { color: '#ff4b8b' }],
+      ['skin_obsidian', '매지컬 라벤더', '신비로운 연보라 컬러', gem(5), { color: '#b79cf0' }],
+      ['skin_milk', '우유', '뽀얀 우유색', 150, { color: '#fff4ec' }],
+      ['skin_vanilla', '바닐라', '달콤한 바닐라색', 150, { color: '#ffefc2' }],
+      ['skin_sky', '하늘 솜사탕', '폭신한 하늘색', 150, { color: '#9bd8ff' }],
+      ['skin_mint', '민트 초코', '상쾌한 민트색', 150, { color: '#8fe8cc' }],
+      ['skin_lime', '라임', '새콤한 연두색', 200, { color: '#c6ec6c' }],
+      ['skin_clover', '클로버', '싱그러운 초록색', 200, { color: '#6fce7f' }],
+      ['skin_orange', '오렌지', '상큼한 주황색', 200, { color: '#ffa454' }],
+      ['skin_coral', '산호', '바닷속 산호색', 200, { color: '#ff8472' }],
+      ['skin_strawberry', '딸기', '잘 익은 딸기색', 250, { color: '#f9546a' }],
+      ['skin_ocean', '바다', '시원한 파랑색', 250, { color: '#4c9ff0' }],
+      ['skin_teal', '청록 호수', '맑은 호수색', 250, { color: '#45c4c9' }],
+      ['skin_grape', '포도', '달콤한 포도색', 250, { color: '#9a67dd' }],
+      ['skin_orchid', '난초', '화려한 자주색', 250, { color: '#e07be6' }],
+      ['skin_cocoa', '코코아', '따뜻한 코코아색', 250, { color: '#a8714e' }],
+      ['skin_caramel', '캐러멜', '부드러운 캐러멜색', 250, { color: '#d9a066' }],
+      ['skin_cloud', '비구름', '포근한 회색', 250, { color: '#bcc5d6' }],
+      ['skin_night', '밤하늘', '깊은 남색', gem(6), { color: '#5a68b8' }],
+      ['skin_gold', '황금', '반짝이는 황금색', gem(12), { color: '#ffc42e' }]
+    ]),
 
-    { id: 'hair_basic', category: CustomizationCategory.HAIR_STYLE, name: '기본 머리', description: '귀여운 요정 귀', priceType: 'gold', price: 0, isDefault: true, icon: '🐰' },
-    { id: 'hair_spiky', category: CustomizationCategory.HAIR_STYLE, name: '스파이키 숏', description: '날렵한 뾰족머리', priceType: 'gold', price: 300, isDefault: false, icon: '⚡' },
-    { id: 'hair_ponytail', category: CustomizationCategory.HAIR_STYLE, name: '하이 포니테일', description: '찰랑이는 포니테일', priceType: 'gold', price: 350, isDefault: false, icon: '👱‍♀️' },
-    { id: 'hair_cap', category: CustomizationCategory.HAIR_STYLE, name: '스트릿 스냅백', description: '힙스터 모자', priceType: 'gem', price: 8, isDefault: false, icon: '🧢' },
+    ...goods(CustomizationCategory.HAIR_STYLE, [
+      ['hair_basic', '기본 머리', '귀여운 요정 귀', 0, {}],
+      ['hair_spiky', '스파이키 숏', '날렵한 뾰족머리', 300, { shape: 'spiky', color: '#c98a5e' }],
+      ['hair_ponytail', '하이 포니테일', '찰랑이는 포니테일', 350, { shape: 'ponytail', color: '#c98a5e', tie: '#ff5f9e' }],
+      ['hair_cap', '스트릿 스냅백', '멋쟁이 모자', gem(8), { shape: 'cap', color: '#ff5f9e' }],
+      ['hair_bob', '초코 단발', '단정한 단발머리', 200, { shape: 'bob', color: '#7a4a35' }],
+      ['hair_bob_mint', '민트 단발', '상큼한 민트 단발', 250, { shape: 'bob', color: '#5fd3b3' }],
+      ['hair_twin', '딸기 양갈래', '분홍 양갈래 머리', 250, { shape: 'twin', color: '#ff7fae', tie: '#ffffff' }],
+      ['hair_twin_sky', '하늘 양갈래', '하늘색 양갈래 머리', 250, { shape: 'twin', color: '#62b8ff', tie: '#ffd02e' }],
+      ['hair_bun', '만두머리', '동글동글 만두머리', 250, { shape: 'bun', color: '#5f4036', tie: '#ff5c72' }],
+      ['hair_bun_lavender', '라벤더 만두', '연보라 만두머리', 300, { shape: 'bun', color: '#b18cf2', tie: '#ffd02e' }],
+      ['hair_long', '금빛 긴 머리', '찰랑이는 금발', 350, { shape: 'long', color: '#ffc94f' }],
+      ['hair_long_mermaid', '인어 긴 머리', '바다빛 긴 머리', 400, { shape: 'long', color: '#3fc1c9' }],
+      ['hair_curly', '뽀글머리', '주황 뽀글뽀글', 300, { shape: 'curly', color: '#f28a3c' }],
+      ['hair_curly_cotton', '솜사탕 머리', '분홍 구름 머리', 350, { shape: 'curly', color: '#ffb3dc' }],
+      ['hair_mohawk', '무지개 닭벼슬', '알록달록 뾰족머리', 400, { shape: 'mohawk' }],
+      ['hair_sprout', '새싹', '머리 위에 새싹 하나', 150, { shape: 'sprout' }],
+      ['hair_cat', '고양이 귀', '쫑긋 고양이 귀', 300, { shape: 'cat', color: '#6b5a72' }],
+      ['hair_bear', '곰돌이 귀', '동글동글 곰 귀', 300, { shape: 'bear', color: '#b87a4b' }],
+      ['hair_bunny', '토끼 귀', '길쭉한 토끼 귀', 350, { shape: 'bunny', color: '#ffffff' }],
+      ['hair_flowers', '꽃 화관', '봄꽃으로 만든 화관', 350, { shape: 'flowers' }],
+      ['hair_beret', '화가 베레모', '빨간 베레모', 300, { shape: 'beret', color: '#ff5c72' }],
+      ['hair_party', '생일 고깔', '오늘은 내 생일', 250, { shape: 'party', color: '#4fb8ff' }],
+      ['hair_chef', '요리사 모자', '폭신한 하얀 모자', 350, { shape: 'chef' }],
+      ['hair_strawberry', '딸기 모자', '딸기를 쏙 썼어요', 400, { shape: 'strawberry' }],
+      ['hair_santa', '산타 모자', '하얀 방울 산타 모자', gem(6), { shape: 'santa' }],
+      ['hair_wizard', '마법사 모자', '별이 달린 보라 모자', gem(8), { shape: 'wizard', color: '#7a55d6' }],
+      ['hair_unicorn', '유니콘', '황금 뿔과 무지개 갈기', gem(12), { shape: 'unicorn' }]
+    ]),
 
-    { id: 'outfit_runner', category: CustomizationCategory.OUTFIT, name: '기본 요정 옷', description: '피부색과 어울리는 옷', priceType: 'gold', price: 0, isDefault: true, icon: '🎽' },
-    { id: 'outfit_hoodie', category: CustomizationCategory.OUTFIT, name: '민트 후드티', description: '포근한 민트색 후드', priceType: 'gold', price: 400, isDefault: false, icon: '🧥' },
-    { id: 'outfit_cape', category: CustomizationCategory.OUTFIT, name: '영웅의 망토', description: '히어로 망토', priceType: 'gem', price: 10, isDefault: false, icon: '🦸' },
-    { id: 'outfit_royal', category: CustomizationCategory.OUTFIT, name: '로열 가디언 코트', description: '최고급 골드 코트', priceType: 'gem', price: 20, isDefault: false, icon: '👑' },
+    ...goods(CustomizationCategory.OUTFIT, [
+      ['outfit_runner', '기본 요정 옷', '피부색과 어울리는 옷', 0, {}],
+      ['outfit_hoodie', '민트 후드티', '포근한 민트색 후드', 400, { dress: '#7fe0c3', hood: '#7fe0c3' }],
+      ['outfit_cape', '영웅의 망토', '빨간 히어로 망토', gem(10), { dress: '#8ec5ff', cape: '#ff5f7e' }],
+      ['outfit_royal', '로열 가디언 코트', '최고급 골드 코트', gem(20), { dress: '#fff6dc', hem: '#ffd24d', collar: '#ffd24d' }],
+      ['outfit_hoodie_pink', '딸기우유 후드티', '분홍 후드와 하트', 300, { dress: '#ffb3cf', hood: '#ff8fb8', badge: 'heart', badgeColor: '#ffffff' }],
+      ['outfit_hoodie_lemon', '레몬 후드티', '노란 후드와 별', 300, { dress: '#ffe27a', hood: '#ffd02e', badge: 'star', badgeColor: '#ff9640' }],
+      ['outfit_school', '학교 교복', '남색 교복과 빨간 리본', 250, { dress: '#46589c', collar: '#ffffff', hem: '#ffffff', bow: '#ff5c72' }],
+      ['outfit_sailor', '바다 세일러복', '파란 깃 세일러복', 300, { dress: '#ffffff', collar: '#3f7fe0', hem: '#3f7fe0', bow: '#ff5c72' }],
+      ['outfit_overall', '멜빵 앞치마', '청색 멜빵과 주머니', 300, { dress: '#fff0c9', apron: '#5a8fd6', buttons: '#ffd24d' }],
+      ['outfit_chef', '꼬마 요리사', '하얀 조리복', 300, { dress: '#ffffff', buttons: '#6b4a7d', collar: '#ff5c72' }],
+      ['outfit_doctor', '꼬마 의사', '하트 배지 의사 가운', 350, { dress: '#ffffff', hem: '#9bd8ff', collar: '#9bd8ff', badge: 'heart', badgeColor: '#ff5c72' }],
+      ['outfit_rain', '노랑 비옷', '단추 달린 비옷', 300, { dress: '#ffd02e', hood: '#ffd02e', buttons: '#4fb8ff' }],
+      ['outfit_bee', '꿀벌 옷', '윙윙 꿀벌 줄무늬', 350, { dress: '#ffd02e', stripes: ['#5b4636', '#5b4636'] }],
+      ['outfit_strawberry', '딸기 옷', '초록 깃 딸기 옷', 350, { dress: '#ff5c72', collar: '#45c97f', buttons: '#fff0a8' }],
+      ['outfit_melon', '수박 옷', '시원한 수박 옷', 350, { dress: '#ff6b7f', hem: '#45c97f', buttons: '#5b3a46' }],
+      ['outfit_carrot', '당근 옷', '초록 깃 당근 옷', 300, { dress: '#ff9640', collar: '#45c97f', stripes: ['#ffb27a', '#ffb27a'] }],
+      ['outfit_choco', '초콜릿 앞치마', '달콤한 초코 앞치마', 350, { dress: '#ffd9e8', apron: '#8a5a44', badge: 'heart', badgeColor: '#ffffff' }],
+      ['outfit_fire', '소방관 옷', '노란 띠 소방복', 400, { dress: '#f0503c', stripes: ['#ffe27a', '#ffe27a'], collar: '#5b4636' }],
+      ['outfit_forest', '숲지기 망토', '초록 망토와 갈색 띠', 450, { dress: '#c6ec9c', cape: '#3da868', belt: '#8a5a44' }],
+      ['outfit_ocean', '바다 망토', '파란 물결 망토', 450, { dress: '#bfeaff', cape: '#3f7fe0', hem: '#3f7fe0' }],
+      ['outfit_rainbow', '무지개 옷', '알록달록 무지개 띠', 500, { dress: '#ffffff', stripes: ['#ff5c72', '#ffd02e', '#45c97f', '#3fb4ff'] }],
+      ['outfit_santa', '산타 옷', '하얀 털과 검은 띠', gem(6), { dress: '#ee4358', hem: '#ffffff', collar: '#ffffff', belt: '#5b3a46' }],
+      ['outfit_space', '우주복', '별 배지 우주복', gem(8), { dress: '#f1f4fb', collar: '#4fb8ff', belt: '#4fb8ff', badge: 'star', badgeColor: '#ff9640' }],
+      ['outfit_wizard', '별밤 망토', '별이 빛나는 보라 망토', gem(10), { dress: '#c7b0ff', cape: '#6a4ac0', badge: 'star', badgeColor: '#ffd24d' }],
+      ['outfit_princess', '분홍 공주 드레스', '금빛 띠 공주 드레스', gem(12), { dress: '#ff9ccb', hem: '#ffd24d', belt: '#ffd24d', bow: '#ffffff', badge: 'heart', badgeColor: '#ffd24d' }],
+      ['outfit_knight', '은빛 기사', '은 갑옷과 파란 망토', gem(15), { dress: '#d5dcea', cape: '#4a62d8', belt: '#ffd24d', collar: '#aab6cc', badge: 'star', badgeColor: '#ffd24d' }]
+    ]),
 
-    { id: 'acc_none', category: CustomizationCategory.ACCESSORY, name: '장착 안 함', description: '가벼운 몸 상태', priceType: 'gold', price: 0, isDefault: true, icon: '❌' },
-    { id: 'acc_glasses', category: CustomizationCategory.ACCESSORY, name: '쿨 선글라스', description: '힙한 안경', priceType: 'gold', price: 250, isDefault: false, icon: '🕶️' },
-    { id: 'acc_headphone', category: CustomizationCategory.ACCESSORY, name: '무선 헤드셋', description: '신나는 비트 사운드', priceType: 'gold', price: 350, isDefault: false, icon: '🎧' },
-    { id: 'acc_crown', category: CustomizationCategory.ACCESSORY, name: '골드 크라운', description: '챔피언 왕관', priceType: 'gem', price: 15, isDefault: false, icon: '👑' },
+    ...goods(CustomizationCategory.ACCESSORY, [
+      ['acc_none', '장착 안 함', '가벼운 몸 상태', 0, {}],
+      ['acc_glasses', '쿨 선글라스', '멋진 선글라스', 250, { shape: 'glasses', lens: 'round', color: '#6b4a7d', frame: '#ff5f9e' }],
+      ['acc_headphone', '무선 헤드셋', '신나는 비트 사운드', 350, { shape: 'headphone', color: '#ff5f9e', frame: '#ffffff' }],
+      ['acc_crown', '골드 크라운', '챔피언 왕관', gem(15), { shape: 'crown', color: '#ffd24d' }],
+      ['acc_glasses_heart', '하트 안경', '분홍 하트 안경', 250, { shape: 'glasses', lens: 'heart', color: '#ff4b8b', frame: '#ff4b8b' }],
+      ['acc_glasses_star', '별 안경', '노란 별 안경', 250, { shape: 'glasses', lens: 'star', color: '#ffc22e', frame: '#ffc22e' }],
+      ['acc_glasses_smart', '똑똑이 안경', '동그란 안경테', 200, { shape: 'glasses', lens: 'ring', color: '#5a4636', frame: '#5a4636' }],
+      ['acc_headphone_mint', '민트 헤드셋', '상큼한 민트 헤드셋', 300, { shape: 'headphone', color: '#45c9a5', frame: '#fff0a8' }],
+      ['acc_scarf_red', '빨간 목도리', '따뜻한 빨간 목도리', 200, { shape: 'scarf', color: '#ff5c72' }],
+      ['acc_scarf_sky', '하늘 목도리', '포근한 하늘 목도리', 200, { shape: 'scarf', color: '#62b8ff' }],
+      ['acc_bowtie_red', '빨간 나비넥타이', '멋쟁이 나비넥타이', 150, { shape: 'bowtie', color: '#f0405c' }],
+      ['acc_bowtie_blue', '파란 나비넥타이', '시원한 나비넥타이', 150, { shape: 'bowtie', color: '#3f7fe0' }],
+      ['acc_pearl', '진주 목걸이', '동글동글 분홍 진주', 300, { shape: 'necklace', color: '#ffc4dc' }],
+      ['acc_heart_necklace', '하트 목걸이', '커다란 하트 장식', 300, { shape: 'necklace', color: '#ffd24d', pendant: '#ff3f8e' }],
+      ['acc_bell', '방울 목걸이', '딸랑딸랑 금방울', 250, { shape: 'bell', color: '#ff5c72' }],
+      ['acc_medal', '금메달', '내가 바로 일등', 350, { shape: 'medal', color: '#ffd24d' }],
+      ['acc_flower', '꽃 머리핀', '활짝 핀 꽃 핀', 200, { shape: 'flower', color: '#ffffff' }],
+      ['acc_butterfly', '나비 머리핀', '살포시 앉은 나비', 250, { shape: 'butterfly', color: '#4fb8ff' }],
+      ['acc_bag_yellow', '병아리 가방', '노란 유치원 가방', 300, { shape: 'bag', color: '#ffd02e', pocket: '#ff9640' }],
+      ['acc_bag_pink', '분홍 책가방', '학교 갈 때 메는 가방', 300, { shape: 'bag', color: '#ff7fae', pocket: '#ffffff' }],
+      ['acc_lollipop', '막대사탕', '새콤달콤 막대사탕', 200, { shape: 'lollipop', color: '#ff5c9a' }],
+      ['acc_icecream', '아이스크림', '시원한 딸기 아이스크림', 250, { shape: 'icecream', color: '#ffb3cf' }],
+      ['acc_balloon', '하트 풍선', '둥실둥실 하트 풍선', 350, { shape: 'balloon', color: '#ff5c72' }],
+      ['acc_balloon_blue', '파랑 풍선', '둥실둥실 동그란 풍선', 300, { shape: 'balloon', round: true, color: '#3fb4ff' }],
+      ['acc_wand', '별 요술봉', '반짝이는 별 요술봉', 450, { shape: 'wand', top: 'star', color: '#ffc22e' }],
+      ['acc_wand_heart', '하트 요술봉', '사랑의 하트 요술봉', 450, { shape: 'wand', top: 'heart', color: '#ff4b8b' }],
+      ['acc_halo', '천사 고리', '머리 위 황금 고리', gem(8), { shape: 'halo', color: '#ffd24d' }],
+      ['acc_tiara', '은빛 티아라', '보석 박힌 티아라', gem(12), { shape: 'crown', color: '#e3e9f5', jewel: '#4fb8ff' }]
+    ]),
 
-    { id: 'aura_none', category: CustomizationCategory.AURA, name: '오라 없음', description: '기본 상태', priceType: 'gold', price: 0, isDefault: true, icon: '⚪' },
-    { id: 'aura_spark', category: CustomizationCategory.AURA, name: '번개 스파크', description: '전기 불꽃 효과', priceType: 'gold', price: 500, isDefault: false, icon: '⚡' },
-    { id: 'aura_hearts', category: CustomizationCategory.AURA, name: '러브 하트 빔', description: '하트 이펙트', priceType: 'gold', price: 500, isDefault: false, icon: '💖' },
-    { id: 'aura_starlight', category: CustomizationCategory.AURA, name: '스타라이트 갤럭시', description: '우주 별빛 효과', priceType: 'gem', price: 25, isDefault: false, icon: '✨' }
+    ...goods(CustomizationCategory.AURA, [
+      ['aura_none', '오라 없음', '기본 상태', 0, {}],
+      ['aura_spark', '번개 스파크', '전기 불꽃 효과', 500, { shape: '⚡', colors: ['#ffb300'] }],
+      ['aura_hearts', '러브 하트 빔', '하트가 빙글빙글', 500, { shape: '♥', colors: ['#ff4b8b', '#ff8fb8'] }],
+      ['aura_starlight', '스타라이트 갤럭시', '우주 별빛 효과', gem(25), { shape: '★', colors: ['#a879ff', '#ffc93c', '#6fc8ff'] }],
+      ['aura_music', '신나는 음표', '음표가 춤춰요', 300, { shape: '♪', colors: ['#7a3fd0', '#e0316f', '#2f8fe0'] }],
+      ['aura_flower', '꽃잎', '꽃잎이 흩날려요', 300, { shape: '✿', colors: ['#ff7fae', '#ffb27a', '#b18cf2'] }],
+      ['aura_snow', '눈꽃', '하얀 눈꽃 송이', 300, { shape: '❄', colors: ['#4fb8ff', '#8fd0ff'] }],
+      ['aura_clover', '행운 클로버', '행운을 가져와요', 300, { shape: '🍀', colors: ['#45c97f'] }],
+      ['aura_bubble', '비눗방울', '퐁퐁 비눗방울', 300, { shape: '○', colors: ['#3fb4ff', '#8f8cff'] }],
+      ['aura_paw', '발바닥', '콩콩 발바닥', 300, { shape: '🐾', colors: ['#8a5a44'] }],
+      ['aura_strawberry', '딸기 파티', '딸기가 가득', 350, { shape: '🍓', colors: ['#ff5c72'] }],
+      ['aura_candy', '사탕 파티', '달콤한 사탕', 350, { shape: '🍬', colors: ['#ff7fae'] }],
+      ['aura_donut', '도넛 파티', '동글동글 도넛', 350, { shape: '🍩', colors: ['#ff7fae'] }],
+      ['aura_fish', '물고기 친구', '바닷속 물고기', 350, { shape: '🐠', colors: ['#3fb4ff'] }],
+      ['aura_butterfly', '나비 친구', '팔랑팔랑 나비', 400, { shape: '🦋', colors: ['#3fb4ff'] }],
+      ['aura_chick', '병아리 친구', '삐약삐약 병아리', 400, { shape: '🐥', colors: ['#ffd02e'] }],
+      ['aura_leaf', '가을 단풍', '빨간 단풍잎', 350, { shape: '🍁', colors: ['#f0503c'] }],
+      ['aura_balloon', '풍선 축제', '둥실둥실 풍선', 400, { shape: '🎈', colors: ['#ff5c72'] }],
+      ['aura_moon', '달님', '은은한 달빛', 400, { shape: '🌙', colors: ['#ffc22e'] }],
+      ['aura_rainbow', '무지개', '무지개가 빙글빙글', gem(8), { shape: '🌈', colors: ['#ff5c72'] }],
+      ['aura_gem', '보석', '반짝반짝 보석', gem(12), { shape: '💎', colors: ['#3fb4ff'] }],
+      ['aura_crown', '왕관', '왕관이 빙글빙글', gem(18), { shape: '👑', colors: ['#ffc22e'] }],
+      ['aura_rainbowstar', '무지개별', '일곱 빛깔 별', gem(20), { shape: '★', colors: ['#ff5c72', '#ff9640', '#ffc22e', '#45c97f', '#3fb4ff'] }]
+    ])
   ];
 
   function createDefaultCustomization() {
@@ -1045,21 +1191,20 @@
     });
   }
 
-  // 유저의 꾸미기 상태 → 3D 모습
+  // 유저의 꾸미기 상태 → 3D 모습 (각 값은 상품의 style)
   function lookFromUser(user) {
-    const c = { ...createDefaultCustomization(), ...((user && user.customization) || {}) };
-    const skin = getItemById(c.skinTone);
+    const base = createDefaultCustomization();
+    const c = { ...base, ...((user && user.customization) || {}) };
+    const style = (cat) => (getItemById(c[cat]) || getItemById(base[cat])).style;
     return {
-      color: (skin && skin.color) || '#ff9ebb',
-      hair: c.hairStyle, outfit: c.outfit, accessory: c.accessory, body: c.gender, aura: c.aura
+      color: style(CustomizationCategory.SKIN_TONE).color,
+      hair: style(CustomizationCategory.HAIR_STYLE),
+      outfit: style(CustomizationCategory.OUTFIT),
+      accessory: style(CustomizationCategory.ACCESSORY),
+      body: style(CustomizationCategory.GENDER),
+      aura: style(CustomizationCategory.AURA)
     };
   }
-
-  const AURA_SHAPES = {
-    aura_spark: { shape: '⚡', colors: ['#ffb300'] },
-    aura_hearts: { shape: '♥', colors: ['#ff4b8b', '#ff8fb8'] },
-    aura_starlight: { shape: '★', colors: ['#a879ff', '#ffc93c', '#6fc8ff'] }
-  };
 
   class Stickman3D {
     static _faceTexture = null;
@@ -1205,8 +1350,7 @@
           color: c, roughness: 0.55, metalness: 0, emissive: c.clone().multiplyScalar(emissive), ...extra
         });
       };
-      const outfitColors = { outfit_hoodie: '#7fe0c3', outfit_cape: '#8ec5ff', outfit_royal: '#fff6dc' };
-      const dress = outfitColors[look.outfit] || new THREE.Color(look.color).offsetHSL(0, 0.1, 0.07);
+      const dress = look.outfit.dress || new THREE.Color(look.color).offsetHSL(0, 0.1, 0.07);
 
       const arm = new THREE.CylinderGeometry(0.045, 0.05, 0.26, 8);
       arm.translate(0, -0.13, 0);
@@ -1221,12 +1365,35 @@
       wing.quadraticCurveTo(0.38, 0.15, 0.25, 0.0);
       wing.quadraticCurveTo(0.15, -0.15, 0, 0);
 
-      const bodyGeo = look.body === 'gender_boy'
-        ? new THREE.CylinderGeometry(0.15, 0.2, 0.4, 16)
-        : new THREE.CylinderGeometry(0.12, look.body === 'gender_girl' ? 0.37 : 0.28, 0.42, 16);
+      // 몸통: 위 반지름, 아래 반지름. ball이면 동그란 몸
+      const { top = 0.12, bottom = 0.28, ball = false } = look.body;
+      const bodyGeo = ball ? new THREE.SphereGeometry(0.27, 18, 14) : new THREE.CylinderGeometry(top, bottom, 0.42, 16);
+      if (ball) bodyGeo.scale(1, 0.85, 1);
+      const bodyR = (y) => {
+        if (ball) return Math.max(0.1, 0.27 * Math.sqrt(Math.max(0, 1 - ((y - 0.46) / 0.23) ** 2)));
+        return bottom + (top - bottom) * Math.max(0, Math.min(1, (y - 0.25) / 0.42));
+      };
+
+      const mat = {};
+      // 같은 색은 재질 하나를 나눠 쓴다.
+      const paint = (color, emissive = 0.16, extra) => {
+        const key = `c${color}_${emissive}${extra ? '_x' : ''}`;
+        return mat[key] || (mat[key] = std(color, emissive, extra));
+      };
+      Object.assign(mat, {
+        skin: std(look.color),
+        dress: std(dress),
+        legs: std(look.body.legs || look.color),
+        white: std('#ffffff', 0.1),
+        gem: std('#ff3f8e', 0.5),
+        gold: std('#ffd24d', 0.3),
+        face: new THREE.MeshBasicMaterial({ map: this.getFaceTexture(), transparent: true, depthWrite: false }),
+        wing: std(look.body.wing || '#ffffff', look.body.wing ? 0.12 : 0.4, { transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+        shadow: new THREE.MeshBasicMaterial({ color: 0xb0688f, transparent: true, opacity: 0.28, depthWrite: false })
+      });
 
       return {
-        look,
+        look, mat, paint, bodyR,
         geo: {
           head: new THREE.SphereGeometry(0.38, 20, 16),
           face: new THREE.PlaneGeometry(0.66, 0.66),
@@ -1235,19 +1402,6 @@
           bow: extrude(heartShape(0.08), 0.03, 0.01),
           wing: new THREE.ShapeGeometry(wing),
           shadow: new THREE.CircleGeometry(0.32, 12)
-        },
-        mat: {
-          skin: std(look.color),
-          dress: std(dress),
-          white: std('#ffffff', 0.1),
-          gem: std('#ff3f8e', 0.5),
-          accent: std('#ff5f9e', 0.25),
-          gold: std('#ffd24d', 0.3),
-          hair: std('#c98a5e', 0.12),
-          dark: std('#6b4a7d', 0.1),
-          face: new THREE.MeshBasicMaterial({ map: this.getFaceTexture(), transparent: true, depthWrite: false }),
-          wing: std('#ffffff', 0.4, { transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
-          shadow: new THREE.MeshBasicMaterial({ color: 0xb0688f, transparent: true, opacity: 0.28, depthWrite: false })
         }
       };
     }
@@ -1259,93 +1413,351 @@
       return m;
     }
 
-    // 상점에서 장착한 머리·의상·소품을 붙인다.
-    static _addCostume(kit, group, headPivot) {
-      const { look, mat, geo } = kit;
+    // 상점에서 장착한 머리·의상·소품·몸 장식을 붙인다. 값은 ShopCatalog의 style에서 온다.
+    // hat: 결말에서 왕관을 쓸 때 숨기는 높은 장식, hand: 오른손
+    static _addCostume(kit, { group, headPivot, hat, hand }) {
+      const { look, geo, mat, paint, bodyR } = kit;
       const g = (name, make) => geo[name] || (geo[name] = make());
       const add = this._addMesh;
+      const ball = (r) => g(`ball${r}`, () => new THREE.SphereGeometry(r, 14, 10));
+      const ring = (r, tube) => g(`ring${r.toFixed(3)}_${tube}`, () => {
+        const t = new THREE.TorusGeometry(r, tube, 8, 22);
+        t.rotateX(Math.PI / 2);
+        return t;
+      });
+      const heart = (r) => g(`heart${r}`, () => extrude(heartShape(r), 0.03, 0.012));
+      const star = (r) => g(`star${r}`, () => extrude(starShape(r), 0.03, 0.012));
+      const scaled = (m, x, y, z) => { m.scale.set(x, y, z); return m; };
 
-      if (look.hair === 'hair_spiky') {
-        const cone = g('spike', () => new THREE.ConeGeometry(0.1, 0.3, 8));
-        for (let i = 0; i < 5; i++) {
-          const a = (i - 2) * 0.42;
-          const m = add(headPivot, cone, mat.hair, Math.sin(a) * 0.4, Math.cos(a) * 0.4, -0.08);
-          m.rotation.z = -a;
+      // ---------- 머리 ----------
+      const hair = look.hair;
+      const hc = hair.color && paint(hair.color, 0.12);
+      const hairBack = () => add(headPivot, g('hairBack', () => new THREE.SphereGeometry(0.42, 24, 18)), hc, 0, 0.06, -0.07);
+      const capTop = (m) => add(headPivot, g('cap', () => new THREE.SphereGeometry(0.41, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.42)), m, 0, 0.03, 0);
+      const cone = (r, h) => g(`cone${r}_${h}`, () => new THREE.ConeGeometry(r, h, 14));
+
+      switch (hair.shape) {
+        case 'spiky': {
+          for (let i = 0; i < 5; i++) {
+            const a = (i - 2) * 0.42;
+            add(headPivot, cone(0.1, 0.3), hc, Math.sin(a) * 0.4, Math.cos(a) * 0.4, -0.08).rotation.z = -a;
+          }
+          hairBack();
+          break;
         }
-        add(headPivot, g('hairBack', () => new THREE.SphereGeometry(0.39, 16, 12)), mat.hair, 0, 0.04, -0.05);
-      } else if (look.hair === 'hair_ponytail') {
-        add(headPivot, g('hairBack', () => new THREE.SphereGeometry(0.39, 16, 12)), mat.hair, 0, 0.04, -0.05);
-        add(headPivot, g('tie', () => new THREE.SphereGeometry(0.09, 10, 8)), mat.accent, 0, 0.3, -0.34);
-        const tail = add(headPivot, g('tail', () => {
-          const t = new THREE.SphereGeometry(0.14, 12, 10);
-          t.scale(0.9, 2.1, 0.9);
-          return t;
-        }), mat.hair, 0, 0.06, -0.5);
-        tail.rotation.x = 0.35;
-      } else if (look.hair === 'hair_cap') {
-        add(headPivot, g('cap', () => new THREE.SphereGeometry(0.41, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.42)), mat.accent, 0, 0.03, 0);
-        const brim = add(headPivot, g('brim', () => {
-          const b = new THREE.CylinderGeometry(0.27, 0.27, 0.035, 18);
-          b.scale(1, 1, 0.9);
-          return b;
-        }), mat.accent, 0, 0.17, 0.33);
-        brim.rotation.x = 0.12;
+        case 'ponytail':
+          hairBack();
+          add(headPivot, ball(0.09), paint(hair.tie), 0, 0.3, -0.34);
+          scaled(add(headPivot, ball(0.14), hc, 0, 0.06, -0.5), 0.9, 2.1, 0.9).rotation.x = 0.35;
+          break;
+        case 'cap':
+          capTop(hc);
+          add(headPivot, g('brim', () => {
+            const b = new THREE.CylinderGeometry(0.27, 0.27, 0.035, 18);
+            b.scale(1, 1, 0.9);
+            return b;
+          }), hc, 0, 0.17, 0.33).rotation.x = 0.12;
+          break;
+        case 'bob':
+        case 'long':
+          // 얼굴 쪽만 트인 둥근 머리
+          add(headPivot, g('bob', () => new THREE.SphereGeometry(0.47, 24, 14, Math.PI * 0.86, Math.PI * 1.28, 0, Math.PI * 0.7)),
+            mat.hairOpen || (mat.hairOpen = Object.assign(hc.clone(), { side: THREE.DoubleSide })), 0, 0.02, -0.02);
+          hairBack();
+          if (hair.shape === 'long') scaled(add(headPivot, ball(0.3), hc, 0, -0.3, -0.26), 1.15, 1.35, 0.5);
+          break;
+        case 'twin':
+          hairBack();
+          for (const s of [-1, 1]) {
+            add(headPivot, ball(0.08), paint(hair.tie), s * 0.4, 0.22, -0.1);
+            scaled(add(headPivot, ball(0.14), hc, s * 0.56, 0.0, -0.12), 0.95, 1.9, 0.95).rotation.z = s * 0.3;
+          }
+          break;
+        case 'bun':
+          hairBack();
+          for (const s of [-1, 1]) {
+            add(headPivot, ball(0.17), hc, s * 0.27, 0.42, -0.06);
+            add(headPivot, ring(0.12, 0.03), paint(hair.tie), s * 0.22, 0.33, -0.05).rotation.z = -s * 0.5;
+          }
+          break;
+        case 'curly':
+          hairBack();
+          for (const [x, y, z] of [[-0.36, 0.14, -0.06], [-0.26, 0.36, 0], [0, 0.44, -0.02], [0.26, 0.36, 0], [0.36, 0.14, -0.06], [0, 0.26, -0.34], [0, -0.08, -0.38]]) {
+            add(headPivot, ball(0.18), hc, x, y, z);
+          }
+          break;
+        case 'mohawk':
+          RAINBOW.slice(0, 6).forEach((c, i) => {
+            const a = 0.5 - i * 0.42;
+            add(headPivot, cone(0.09, 0.32), paint(c.gate), 0, Math.cos(a) * 0.47, Math.sin(a) * 0.47).rotation.x = a;
+          });
+          break;
+        case 'sprout':
+          add(hat, g('stem', () => new THREE.CylinderGeometry(0.02, 0.025, 0.18, 8)), paint('#45b05f'), 0, 0.45, 0);
+          for (const s of [-1, 1]) scaled(add(hat, ball(0.11), paint('#5fd07a'), s * 0.11, 0.57, 0), 1.1, 0.4, 0.7).rotation.z = s * 0.5;
+          break;
+        case 'cat':
+          for (const s of [-1, 1]) {
+            add(headPivot, cone(0.13, 0.26), hc, s * 0.24, 0.41, 0).rotation.z = -s * 0.4;
+            add(headPivot, cone(0.07, 0.17), paint('#ffb3cf'), s * 0.235, 0.395, 0.07).rotation.z = -s * 0.4;
+          }
+          break;
+        case 'bear':
+          for (const s of [-1, 1]) {
+            scaled(add(headPivot, ball(0.14), hc, s * 0.28, 0.35, 0), 1, 1, 0.6);
+            scaled(add(headPivot, ball(0.08), paint('#ffd9b8'), s * 0.28, 0.35, 0.07), 1, 1, 0.5);
+          }
+          break;
+        case 'bunny':
+          for (const s of [-1, 1]) {
+            scaled(add(hat, ball(0.11), hc, s * 0.16, 0.6, -0.02), 0.9, 2.5, 0.6).rotation.z = -s * 0.16;
+            scaled(add(hat, ball(0.06), paint('#ffb3cf'), s * 0.16, 0.6, 0.04), 0.9, 3.2, 0.5).rotation.z = -s * 0.16;
+          }
+          break;
+        case 'flowers': {
+          const band = add(headPivot, ring(0.35, 0.03), paint('#45b05f'), 0, 0.2, 0);
+          const petals = ['#ff7fae', '#ffd02e', '#ffffff', '#b18cf2'];
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            add(band, ball(0.075), paint(petals[i % 4]), Math.sin(a) * 0.36, 0.02, Math.cos(a) * 0.36);
+          }
+          break;
+        }
+        case 'beret':
+          scaled(add(headPivot, ball(0.4), hc, 0.06, 0.31, -0.04), 1.05, 0.42, 1.05).rotation.z = -0.2;
+          add(headPivot, ball(0.04), hc, 0.1, 0.5, -0.04);
+          break;
+        case 'party':
+          add(hat, cone(0.2, 0.46), hc, 0, 0.56, 0);
+          add(hat, ring(0.13, 0.025), paint('#ffd02e'), 0, 0.5, 0);
+          add(hat, ball(0.075), paint('#ff7fae'), 0, 0.8, 0);
+          break;
+        case 'chef':
+          add(hat, g('chefBand', () => new THREE.CylinderGeometry(0.25, 0.25, 0.2, 18)), mat.white, 0, 0.4, 0);
+          scaled(add(hat, ball(0.34), mat.white, 0, 0.58, 0), 1, 0.6, 1);
+          break;
+        case 'strawberry': {
+          capTop(paint('#ff4a62'));
+          const leaf = add(hat, star(0.24), paint('#45b05f'), 0, 0.46, 0);
+          leaf.rotation.x = -Math.PI / 2;
+          add(hat, ball(0.05), paint('#45b05f'), 0, 0.51, 0);
+          for (const [a, y] of [[-0.6, 0.27], [0, 0.32], [0.6, 0.27], [Math.PI, 0.3], [2.3, 0.26], [-2.3, 0.26]]) {
+            const r = Math.sqrt(0.168 - (y - 0.03) ** 2) + 0.005;
+            add(headPivot, ball(0.022), paint('#fff0a8'), Math.sin(a) * r, y, Math.cos(a) * r);
+          }
+          break;
+        }
+        case 'santa':
+          capTop(paint('#ee4358'));
+          add(headPivot, ring(0.4, 0.06), mat.white, 0, 0.14, 0);
+          add(hat, cone(0.26, 0.42), paint('#ee4358'), 0.08, 0.55, -0.04).rotation.z = -0.4;
+          add(hat, ball(0.09), mat.white, 0.19, 0.76, -0.04);
+          break;
+        case 'wizard':
+          add(hat, g('wizBrim', () => new THREE.CylinderGeometry(0.46, 0.46, 0.035, 24)), hc, 0, 0.29, 0);
+          add(hat, cone(0.29, 0.62), hc, 0, 0.6, 0);
+          add(hat, star(0.1), mat.gold, 0, 0.52, 0.22).rotation.x = -0.4;
+          break;
+        case 'unicorn':
+          add(hat, cone(0.075, 0.36), mat.gold, 0, 0.52, 0.16).rotation.x = 0.35;
+          RAINBOW.filter((c, i) => i !== 5).forEach((c, i) => {
+            const a = 0.1 + i * 0.42;
+            add(headPivot, ball(0.13), paint(c.stair), 0, Math.cos(a) * 0.4, -Math.sin(a) * 0.4);
+          });
+          for (const s of [-1, 1]) add(headPivot, cone(0.08, 0.2), mat.white, s * 0.25, 0.4, 0.02).rotation.z = -s * 0.35;
+          break;
       }
 
-      if (look.body === 'gender_girl') {
-        const bowL = add(headPivot, geo.gem, mat.accent, -0.3, 0.36, 0.02);
-        bowL.scale.set(1.7, 1.7, 1.7);
-        bowL.rotation.z = 0.6;
+      // ---------- 몸·꼬리 ----------
+      const body = look.body;
+      if (body.bow) {
+        const bow = paint(body.bow, 0.25);
+        for (const s of [-1, 1]) scaled(add(headPivot, geo.gem, bow, -0.3 + s * 0.09, 0.36, 0.06), 1.5, 1.5, 1.5).rotation.z = -s * Math.PI / 2;
+        add(headPivot, ball(0.05), bow, -0.3, 0.36, 0.08);
+      }
+      if (body.tail) {
+        const tc = paint(body.tailColor, 0.12);
+        const z = -bodyR(0.34);
+        if (body.tail === 'fluff') add(group, ball(0.11), tc, 0, 0.36, z - 0.05);
+        else if (body.tail === 'long') {
+          add(group, g('longTail', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.06, 0.02, -0.18), new THREE.Vector3(0.16, 0.2, -0.27), new THREE.Vector3(0.24, 0.42, -0.2)
+          ]), 14, 0.04, 8)), tc, 0, 0.32, z + 0.04);
+          add(group, ball(0.05), tc, 0.24, 0.74, z - 0.16);
+        } else if (body.tail === 'fox') {
+          scaled(add(group, ball(0.16), tc, 0.05, 0.42, z - 0.2), 0.85, 0.85, 1.6).rotation.x = 0.6;
+          add(group, ball(0.1), mat.white, 0.05, 0.56, z - 0.38);
+        } else if (body.tail === 'curl') {
+          scaled(add(group, ball(0.16), tc, 0, 0.45, z - 0.14), 0.9, 1.6, 0.9);
+          add(group, ball(0.15), tc, 0, 0.72, z - 0.22);
+        } else if (body.tail === 'dino') {
+          add(group, cone(0.14, 0.42), tc, 0, 0.32, z - 0.14).rotation.x = -Math.PI / 2 - 0.25;
+          for (const [y, dz] of [[0.42, -0.1], [0.38, -0.22]]) add(group, cone(0.05, 0.12), paint('#ffd02e'), 0, y, z + dz);
+        }
       }
 
-      if (look.outfit === 'outfit_hoodie') {
-        const hood = add(group, g('hood', () => new THREE.TorusGeometry(0.17, 0.075, 8, 16)), mat.dress, 0, 0.62, -0.08);
-        hood.rotation.x = Math.PI / 2.4;
-      } else if (look.outfit === 'outfit_cape') {
-        const cape = add(group, g('cape', () => new THREE.CylinderGeometry(0.16, 0.4, 0.52, 14, 1, true, Math.PI * 0.6, Math.PI * 0.8)), mat.cape || (mat.cape = new THREE.MeshStandardMaterial({
-          color: 0xff5f7e, emissive: 0x4d1c26, roughness: 0.6, side: THREE.DoubleSide
-        })), 0, 0.42, -0.05);
-        cape.rotation.x = 0.12;
-      } else if (look.outfit === 'outfit_royal') {
-        const hem = add(group, g('hem', () => new THREE.TorusGeometry(look.body === 'gender_girl' ? 0.35 : (look.body === 'gender_boy' ? 0.2 : 0.27), 0.035, 8, 20)), mat.gold, 0, 0.28, 0);
-        hem.rotation.x = Math.PI / 2;
-        const collar = add(group, g('collar', () => new THREE.TorusGeometry(0.14, 0.035, 8, 16)), mat.gold, 0, 0.62, 0);
-        collar.rotation.x = Math.PI / 2;
+      // ---------- 의상 ----------
+      const o = look.outfit;
+      const belt = (y, color, tube = 0.028) => add(group, ring(bodyR(y) + 0.004, tube), paint(color), 0, y, 0);
+      const chest = (y, gap = 0.012) => bodyR(y) + gap;
+      if (o.hood) add(group, g('hood', () => new THREE.TorusGeometry(0.17, 0.075, 8, 16)), paint(o.hood), 0, 0.62, -0.08).rotation.x = Math.PI / 2.4;
+      if (o.cape) {
+        add(group, g('cape', () => new THREE.CylinderGeometry(0.16, 0.4, 0.52, 14, 1, true, Math.PI * 0.6, Math.PI * 0.8)),
+          paint(o.cape, 0.2, { side: THREE.DoubleSide }), 0, 0.42, -0.05).rotation.x = 0.12;
       }
+      if (o.hem) belt(0.28, o.hem, 0.035);
+      if (o.collar) add(group, ring(0.14, 0.038), paint(o.collar), 0, 0.62, 0);
+      if (o.belt) belt(0.44, o.belt, 0.03);
+      if (o.stripes) o.stripes.forEach((c, i) => belt(0.53 - i * (0.24 / Math.max(2, o.stripes.length)), c, 0.026));
+      if (o.apron) {
+        add(group, g('apron', () => new THREE.CylinderGeometry(bodyR(0.56) + 0.014, bodyR(0.27) + 0.016, 0.29, 14, 1, true, -Math.PI * 0.32, Math.PI * 0.64)),
+          paint(o.apron, 0.14, { side: THREE.DoubleSide }), 0, 0.415, 0);
+      }
+      if (o.buttons) for (const y of [0.5, 0.42, 0.34]) add(group, ball(0.026), paint(o.buttons), 0, y, chest(y));
+      if (o.badge && o.cape) scaled(add(group, o.badge === 'star' ? star(0.085) : heart(0.08), paint(o.badgeColor, 0.3), 0, 0.42, -0.37), 1.5, 1.5, 1).rotation.x = 0.4;
+      if (o.badge) add(group, o.badge === 'star' ? star(0.085) : heart(0.08), paint(o.badgeColor, 0.3), 0, 0.42, chest(0.42, 0.035));
 
-      if (look.accessory === 'acc_glasses') {
-        const lens = g('lens', () => {
-          const l = new THREE.CylinderGeometry(0.12, 0.12, 0.03, 18);
-          l.rotateX(Math.PI / 2);
-          return l;
-        });
-        add(headPivot, lens, mat.dark, -0.13, 0.05, 0.4);
-        add(headPivot, lens, mat.dark, 0.13, 0.05, 0.4);
-        add(headPivot, g('bridge', () => new THREE.BoxGeometry(0.7, 0.03, 0.03)), mat.accent, 0, 0.07, 0.39);
-      } else if (look.accessory === 'acc_headphone') {
-        add(headPivot, g('band', () => new THREE.TorusGeometry(0.42, 0.035, 8, 20, Math.PI)), mat.white, 0, 0.04, 0);
-        const cup = g('cup', () => {
-          const c = new THREE.CylinderGeometry(0.14, 0.14, 0.1, 16);
-          c.rotateZ(Math.PI / 2);
-          return c;
-        });
-        add(headPivot, cup, mat.accent, -0.42, 0.0, 0.04);
-        add(headPivot, cup, mat.accent, 0.42, 0.0, 0.04);
-      } else if (look.accessory === 'acc_crown') {
-        // 보석 없는 작은 왕관 (피날레 왕관과 구분)
-        const band = add(headPivot, g('miniBand', () => new THREE.CylinderGeometry(0.2, 0.2, 0.08, 16)), mat.gold, 0, 0.38, 0);
-        const peak = g('miniPeak', () => new THREE.ConeGeometry(0.055, 0.16, 6));
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2;
-          add(band, peak, mat.gold, Math.cos(a) * 0.17, 0.1, Math.sin(a) * 0.17);
+      // ---------- 소품 ----------
+      const a = look.accessory;
+      const ac = a.color && paint(a.color, 0.2);
+      switch (a.shape) {
+        case 'glasses': {
+          const lens = a.lens === 'heart' ? heart(0.13) : a.lens === 'star' ? star(0.15)
+            : a.lens === 'ring' ? g('lensRing', () => new THREE.TorusGeometry(0.115, 0.017, 8, 22))
+              : g('lens', () => { const l = new THREE.CylinderGeometry(0.12, 0.12, 0.03, 18); l.rotateX(Math.PI / 2); return l; });
+          for (const s of [-1, 1]) add(headPivot, lens, ac, s * 0.13, 0.04, 0.41);
+          add(headPivot, g('bridge', () => new THREE.BoxGeometry(a.lens === 'ring' ? 0.06 : 0.7, 0.03, 0.03)), paint(a.frame), 0, 0.07, 0.39);
+          break;
+        }
+        case 'headphone': {
+          add(headPivot, g('band', () => new THREE.TorusGeometry(0.42, 0.035, 8, 20, Math.PI)), paint(a.frame), 0, 0.04, 0);
+          const cup = g('cup', () => { const c = new THREE.CylinderGeometry(0.14, 0.14, 0.1, 16); c.rotateZ(Math.PI / 2); return c; });
+          for (const s of [-1, 1]) add(headPivot, cup, ac, s * 0.42, 0, 0.04);
+          break;
+        }
+        case 'crown': {
+          const band = add(hat, g('miniBand', () => new THREE.CylinderGeometry(0.2, 0.2, 0.08, 16)), ac, 0, 0.38, 0);
+          for (let i = 0; i < 5; i++) {
+            const t = (i / 5) * Math.PI * 2;
+            add(band, cone(0.055, 0.16), ac, Math.sin(t) * 0.17, 0.1, Math.cos(t) * 0.17);
+            if (a.jewel) add(band, ball(0.035), paint(a.jewel, 0.4), Math.sin(t) * 0.17, 0.2, Math.cos(t) * 0.17);
+          }
+          break;
+        }
+        case 'halo':
+          add(hat, ring(0.24, 0.035), paint(a.color, 0.5), 0, 0.62, 0);
+          break;
+        case 'scarf':
+          add(group, ring(0.17, 0.07), ac, 0, 0.6, 0);
+          add(group, g('scarfEnd', () => new THREE.BoxGeometry(0.11, 0.26, 0.05)), ac, 0.1, 0.46, chest(0.4, 0.03)).rotation.x = -0.2;
+          break;
+        case 'bowtie':
+          for (const s of [-1, 1]) add(group, heart(0.1), ac, s * 0.09, 0.57, 0.22).rotation.z = -s * Math.PI / 2;
+          add(group, ball(0.035), ac, 0, 0.57, 0.23);
+          break;
+        case 'necklace':
+          if (a.pendant) {
+            add(group, ring(0.18, 0.016), ac, 0, 0.58, 0.02);
+            add(group, heart(0.09), paint(a.pendant, 0.4), 0, 0.5, chest(0.5, 0.05));
+          } else {
+            for (let i = 0; i < 9; i++) {
+              const t = (i / 8 - 0.5) * Math.PI * 1.1;
+              add(group, ball(0.042), ac, Math.sin(t) * 0.2, 0.6 - Math.cos(t) * 0.06, Math.cos(t) * 0.2 + 0.02);
+            }
+          }
+          break;
+        case 'bell':
+          add(group, ring(0.17, 0.035), ac, 0, 0.6, 0);
+          add(group, ball(0.075), mat.gold, 0, 0.53, 0.22);
+          break;
+        case 'medal':
+          for (const s of [-1, 1]) add(group, g('ribbon', () => new THREE.BoxGeometry(0.04, 0.2, 0.015)), paint('#3f7fe0'), s * 0.045, 0.53, chest(0.5, 0.03)).rotation.z = -s * 0.35;
+          add(group, g('disc', () => { const d = new THREE.CylinderGeometry(0.09, 0.09, 0.03, 20); d.rotateX(Math.PI / 2); return d; }), paint(a.color, 0.4), 0, 0.41, chest(0.41, 0.04));
+          break;
+        case 'flower':
+        case 'butterfly': {
+          const pin = new THREE.Group();
+          pin.position.set(0.26, 0.26, 0.22);
+          pin.rotation.set(-0.5, 0.75, 0);
+          headPivot.add(pin);
+          if (a.shape === 'flower') {
+            for (let i = 0; i < 5; i++) add(pin, ball(0.055), ac, Math.cos(i * 1.257) * 0.075, Math.sin(i * 1.257) * 0.075, 0);
+            add(pin, ball(0.045), paint('#ffd02e'), 0, 0, 0.035);
+          } else {
+            for (const s of [-1, 1]) add(pin, heart(0.12), ac, s * 0.1, 0.02, 0).rotation.z = -s * Math.PI / 2;
+            scaled(add(pin, ball(0.03), paint('#6b4a7d'), 0, 0.01, 0.03), 1, 2.6, 1);
+          }
+          break;
+        }
+        case 'bag':
+          add(group, g('bag', () => new THREE.BoxGeometry(0.34, 0.34, 0.16)), ac, 0, 0.47, -bodyR(0.45) - 0.08);
+          add(group, g('pocket', () => new THREE.BoxGeometry(0.22, 0.14, 0.05)), paint(a.pocket), 0, 0.4, -bodyR(0.45) - 0.18);
+          for (const s of [-1, 1]) add(group, g('strap', () => new THREE.BoxGeometry(0.045, 0.28, 0.03)), ac, s * 0.11, 0.51, chest(0.5, -0.02));
+          break;
+        case 'balloon':
+          add(group, g('string', () => new THREE.CylinderGeometry(0.008, 0.008, 0.72, 5)), paint('#ffffff'), 0.5, 0.82, 0);
+          if (a.round) scaled(add(group, ball(0.19), ac, 0.5, 1.34, 0), 1, 1.15, 1);
+          else add(group, g('balloonHeart', () => extrude(heartShape(0.18), 0.08, 0.05)), ac, 0.5, 1.36, 0);
+          break;
+        case 'wand':
+        case 'lollipop':
+        case 'icecream': {
+          const held = new THREE.Group();
+          held.position.set(0.02, -0.24, 0.05);
+          held.rotation.set(0.3, 0, -0.6);
+          held.scale.setScalar(1.3);
+          hand.add(held);
+          if (a.shape === 'icecream') {
+            add(held, cone(0.075, 0.2), paint('#e0a35c'), 0, 0.08, 0).rotation.x = Math.PI;
+            add(held, ball(0.095), ac, 0, 0.21, 0);
+            add(held, ball(0.035), paint('#ff4a62'), 0, 0.31, 0);
+          } else {
+            add(held, g('stick', () => new THREE.CylinderGeometry(0.016, 0.016, 0.34, 8)), mat.white, 0, 0.14, 0);
+            // 머리 부분은 앞을 보도록 기울기를 되돌린다.
+            const top = a.shape === 'lollipop'
+              ? add(held, g('lolly', () => { const d = new THREE.CylinderGeometry(0.12, 0.12, 0.045, 22); d.rotateX(Math.PI / 2); return d; }), ac, 0, 0.36, 0)
+              : add(held, a.top === 'heart' ? heart(0.13) : star(0.14), paint(a.color, 0.4), 0, 0.37, 0);
+            top.rotation.z = 0.5;
+            if (a.shape === 'lollipop') add(top, g('swirl', () => new THREE.TorusGeometry(0.065, 0.014, 6, 18)), mat.white, 0, 0, 0.024);
+          }
+          break;
         }
       }
     }
 
+    // 장식을 붙는 곳과 재질별로 한 덩어리로 합친다. (친구가 60명이어도 그리는 횟수가 적게)
+    static _bakeCostume(kit) {
+      const roots = { group: new THREE.Group(), headPivot: new THREE.Group(), hat: new THREE.Group(), hand: new THREE.Group() };
+      this._addCostume(kit, roots);
+      const parts = [];
+      for (const parent of Object.keys(roots)) {
+        const byMat = new Map();
+        roots[parent].updateMatrixWorld(true);
+        roots[parent].traverse((o) => {
+          if (!o.isMesh) return;
+          const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+          g.applyMatrix4(o.matrixWorld);
+          if (!byMat.has(o.material)) byMat.set(o.material, []);
+          byMat.get(o.material).push(g);
+        });
+        for (const [mat, list] of byMat) {
+          const merged = new THREE.BufferGeometry();
+          for (const name of ['position', 'normal']) {
+            const data = new Float32Array(list.reduce((n, g) => n + g.attributes[name].array.length, 0));
+            let at = 0;
+            for (const g of list) { data.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
+            merged.setAttribute(name, new THREE.BufferAttribute(data, 3));
+          }
+          kit.geo[`baked${parts.length}`] = merged; // kit을 버릴 때 함께 지워진다
+          parts.push({ parent, geo: merged, mat });
+        }
+      }
+      return parts;
+    }
+
     // 주위를 도는 오라 (맨 앞 캐릭터와 미리보기에만 붙인다)
-    static createAura(auraId) {
-      const info = AURA_SHAPES[auraId];
-      if (!info) return null;
+    static createAura(info) {
+      if (!info || !info.shape) return null;
       const aura = new THREE.Group();
       for (let i = 0; i < 5; i++) {
         const canvas = document.createElement('canvas');
@@ -1366,7 +1778,7 @@
     }
 
     static createStickmanMesh(kit) {
-      const { geo, mat } = kit;
+      const { geo, mat, look } = kit;
       const add = this._addMesh;
       const group = new THREE.Group();
 
@@ -1375,16 +1787,19 @@
       group.add(headPivot);
       add(headPivot, geo.head, mat.skin, 0, 0, 0);
       add(headPivot, geo.face, mat.face, 0, 0.02, 0.385);
-      const gem = add(headPivot, geo.gem, mat.gem, 0, 0.33, 0.24);
+      // 이마 하트: 모자를 쓰면 숨기고, 머리카락이 있으면 조금 앞으로 뺀다.
+      const hairShape = look.hair.shape;
+      const hairy = ['spiky', 'ponytail', 'bob', 'long', 'twin', 'bun', 'curly'].includes(hairShape);
+      const gem = add(headPivot, geo.gem, mat.gem, 0, 0.33, hairy ? 0.31 : 0.24);
       gem.rotation.x = -0.6;
+      gem.visible = !['cap', 'santa', 'strawberry', 'wizard', 'chef', 'beret'].includes(hairShape);
       const earLeft = add(headPivot, geo.ear, mat.skin, -0.36, 0.12, -0.05);
       earLeft.rotation.z = 0.35;
       const earRight = add(headPivot, geo.ear, mat.skin, 0.36, 0.12, -0.05);
       earRight.rotation.z = -0.35;
 
       add(group, geo.body, mat.dress, 0, 0.46, 0);
-      add(group, geo.bow, mat.white, 0, 0.6, 0.17);
-      this._addCostume(kit, group, headPivot);
+      add(group, geo.bow, look.outfit.bow ? kit.paint(look.outfit.bow, 0.25) : mat.white, 0, 0.6, 0.17);
 
       const pivot = (x, y, z, g, m, sx = 1) => {
         const p = new THREE.Group();
@@ -1395,18 +1810,27 @@
         group.add(p);
         return p;
       };
+      const wingSize = look.body.wingSize || 1;
       const leftWingPivot = pivot(-0.08, 0.52, -0.17, geo.wing, mat.wing, -1);
       const rightWingPivot = pivot(0.08, 0.52, -0.17, geo.wing, mat.wing, 1);
       const leftArmPivot = pivot(-0.18, 0.60, 0, geo.arm, mat.skin);
       const rightArmPivot = pivot(0.18, 0.60, 0, geo.arm, mat.skin);
-      const leftLegPivot = pivot(-0.11, 0.26, 0, geo.leg, mat.skin);
-      const rightLegPivot = pivot(0.11, 0.26, 0, geo.leg, mat.skin);
+      const leftLegPivot = pivot(-0.11, 0.26, 0, geo.leg, mat.legs);
+      const rightLegPivot = pivot(0.11, 0.26, 0, geo.leg, mat.legs);
+      leftWingPivot.scale.set(wingSize, wingSize, 1);
+      rightWingPivot.scale.set(wingSize, wingSize, 1);
+
+      const hat = new THREE.Group();
+      headPivot.add(hat);
+      if (!kit.costume) kit.costume = this._bakeCostume(kit);
+      const parents = { group, headPivot, hat, hand: rightArmPivot };
+      for (const part of kit.costume) add(parents[part.parent], part.geo, part.mat, 0, 0, 0);
 
       const shadow = add(group, geo.shadow, mat.shadow, 0, 0.03, 0);
       shadow.rotation.x = -Math.PI / 2;
 
       group.userData = {
-        headPivot, crownMesh: null,
+        headPivot, hat, crownMesh: null,
         leftWingPivot, rightWingPivot, leftArmPivot, rightArmPivot,
         leftLegPivot, rightLegPivot, runPhase: Math.random() * Math.PI * 2
       };
@@ -1513,6 +1937,7 @@
         lead.userData.crownMesh = crown;
       }
       lead.userData.crownMesh.visible = visible;
+      lead.userData.hat.visible = !visible; // 모자와 왕관이 겹치지 않게
     }
 
     updateCrowd(targetCount, centerX, centerZ, runTimer, state = 'running', baseY = 0) {
@@ -1559,8 +1984,8 @@
       this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       this.scene = new THREE.Scene();
-      this.scene.add(new THREE.HemisphereLight(0xffffff, 0xffd9e8, 0.85));
-      const light = new THREE.DirectionalLight(0xffffff, 0.35);
+      this.scene.add(new THREE.HemisphereLight(0xffffff, 0xffd9e8, 0.72));
+      const light = new THREE.DirectionalLight(0xffffff, 0.28);
       light.position.set(2, 4, 5);
       this.scene.add(light);
       this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
@@ -1592,6 +2017,111 @@
       const spin = t > 0.7 ? ((t - 0.7) / 0.3) * Math.PI * 2 : 0;
       this.crowd.crowdGroup.rotation.y = Math.sin(this.time * 0.9) * 0.3 + spin;
       this.renderer.render(this.scene, this.camera);
+    }
+  }
+
+  /**
+   * 상점 카드용 그림. 지금 내 캐릭터에 그 상품만 바꿔 입힌 모습을 그린다.
+   */
+  class ItemThumbs {
+    constructor() {
+      this.size = 176;
+      this.cache = new Map();
+      this.queue = [];
+      this.insertAt = 0;
+      this.running = false;
+    }
+
+    _init() {
+      this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      this.renderer.setSize(this.size, this.size, false);
+      this.scene = new THREE.Scene();
+      this.scene.add(new THREE.HemisphereLight(0xffffff, 0xffd9e8, 0.72));
+      const light = new THREE.DirectionalLight(0xffffff, 0.28);
+      light.position.set(2, 4, 5);
+      this.scene.add(light);
+      this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+      this.crowd = new CrowdManager3D(this.scene);
+
+      // 상품마다 재질을 새로 만들고 지우면 셰이더도 매번 다시 만든다. 하나를 붙들어 두어 막는다.
+      const outfit = getItemById('outfit_wizard').style;
+      const anchor = new CrowdManager3D(this.scene);
+      anchor.setLook({ ...lookFromUser(null), outfit, hair: getItemById('hair_bob').style, aura: getItemById('aura_hearts').style });
+      anchor.updateCrowd(1, 0, 0, 0);
+      this.renderer.compile(this.scene, this.camera);
+      anchor.crowdGroup.visible = false;
+    }
+
+    // 새로 연 탭의 그림을 위 칸부터 먼저 그린다.
+    startBatch() { this.insertAt = 0; }
+
+    // 상품이 잘 보이는 거리와 방향
+    static view(item) {
+      const s = item.style;
+      const back = 2.65;
+      switch (item.category) {
+        case CustomizationCategory.SKIN_TONE: return { y: 0.82, dist: 2.9, turn: 0.25 };
+        case CustomizationCategory.HAIR_STYLE: return { y: 1.14, dist: 3.05, turn: s.shape === 'ponytail' ? 0.95 : ['long', 'mohawk', 'unicorn'].includes(s.shape) ? 0.65 : 0.3 };
+        case CustomizationCategory.OUTFIT: return { y: 0.52, dist: 2.1, turn: s.cape ? back : 0.25 };
+        case CustomizationCategory.GENDER:
+          if (s.wing) return { y: 0.66, dist: 3.2, turn: back };
+          if (s.tail) return { y: 0.6, dist: 2.7, turn: back };
+          return s.bow ? { y: 0.72, dist: 3.1, turn: 0.2 } : { y: 0.55, dist: 2.4, turn: 0.25 };
+        case CustomizationCategory.ACCESSORY:
+          if (s.shape === 'bag') return { y: 0.52, dist: 2.1, turn: back };
+          if (['scarf', 'bowtie', 'necklace', 'bell', 'medal'].includes(s.shape)) return { y: 0.6, dist: 1.8, turn: 0.2 };
+          if (['glasses', 'headphone'].includes(s.shape)) return { y: 0.92, dist: 2.2, turn: 0.2 };
+          if (['flower', 'butterfly'].includes(s.shape)) return { y: 1.0, dist: 2.1, turn: -0.25 };
+          if (['wand', 'lollipop', 'icecream'].includes(s.shape)) return { y: 0.62, dist: 2.75, turn: 0.1 };
+          return { y: 0.98, dist: 3.3, turn: 0.1 };
+        default: return { y: 0.72, dist: 3.3, turn: 0.2 };
+      }
+    }
+
+    // 캔버스를 바로 돌려주고, 그림은 프레임마다 몇 개씩 나눠 그린다.
+    get(user, item) {
+      const look = lookFromUser({ customization: { ...user.customization, [item.category]: item.id } });
+      const key = item.id + JSON.stringify(look);
+      let canvas = this.cache.get(key);
+      if (canvas) return canvas;
+      canvas = document.createElement('canvas');
+      canvas.width = canvas.height = this.size;
+      canvas.className = 'item-thumb';
+      if (this.cache.size > 200) this.cache.clear();
+      this.cache.set(key, canvas);
+      this.queue.splice(this.insertAt++, 0, { canvas, look, view: ItemThumbs.view(item) });
+      if (!this.running) {
+        this.running = true;
+        requestAnimationFrame(() => this._work());
+      }
+      return canvas;
+    }
+
+    _work() {
+      const until = performance.now() + 10;
+      do {
+        const job = this.queue.shift();
+        if (!job) break;
+        this.insertAt = Math.max(0, this.insertAt - 1);
+        try { this._draw(job); } catch (e) { console.error('상품 그림 오류:', e); }
+      } while (performance.now() < until);
+      if (this.queue.length) requestAnimationFrame(() => this._work());
+      else this.running = false;
+    }
+
+    _draw({ canvas, look, view }) {
+      if (!this.renderer) this._init();
+      this.crowd.setLook(look);
+      this.crowd.updateCrowd(1, 0, 0, 0, 'running');
+      const me = this.crowd.pool[0];
+      me.userData.runPhase = 0.35;
+      Stickman3D.updateStickmanAnimation(me, 0, 'running');
+      me.rotation.x = 0;
+      this.crowd.crowdGroup.rotation.y = view.turn;
+      this.camera.position.set(0, view.y + 0.25, view.dist);
+      this.camera.lookAt(0, view.y, 0);
+      this.renderer.render(this.scene, this.camera);
+      canvas.getContext('2d').drawImage(this.renderer.domElement, 0, 0);
     }
   }
 
@@ -2555,9 +3085,9 @@
         if (Math.random() < 0.35) {
           const screenPos = this._toScreenPos(worldX, 0.5, this.playerZ - 0.4);
           if (screenPos.visible) {
-            const aura = AURA_SHAPES[this.crowdManager.kit.look.aura];
+            const aura = this.crowdManager.kit.look.aura;
             if (this.feverTime > 0) this.particles.spawnShapes(screenPos.x, screenPos.y, 2, '★', ['#ff5f9e', '#ffb300', '#3fbf7f', '#3fa9f5', '#a879ff']);
-            else if (aura) this.particles.spawnShapes(screenPos.x, screenPos.y, 1, aura.shape, aura.colors);
+            else if (aura.shape) this.particles.spawnShapes(screenPos.x, screenPos.y, 1, aura.shape, aura.colors);
             else this.particles.spawnFairyDust(screenPos.x, screenPos.y, 2);
           }
         }
@@ -3128,6 +3658,7 @@
 
       this.shopCategoryTabs = document.getElementById('shop-category-tabs');
       this.shopItemsGrid = document.getElementById('shop-items-grid');
+      this.itemThumbs = new ItemThumbs();
       this.shopGoldDisplay = document.getElementById('shop-gold');
       this.shopGemDisplay = document.getElementById('shop-gem');
 
@@ -3417,7 +3948,7 @@
         { id: CustomizationCategory.HAIR_STYLE, label: '헤어' },
         { id: CustomizationCategory.OUTFIT, label: '의상' },
         { id: CustomizationCategory.ACCESSORY, label: '소품' },
-        { id: CustomizationCategory.GENDER, label: '체형/성별' },
+        { id: CustomizationCategory.GENDER, label: '체형·날개' },
         { id: CustomizationCategory.AURA, label: '오라' }
       ];
 
@@ -3431,6 +3962,7 @@
           this.activeCategory = cat.id;
           this._renderShopCategoryTabs();
           this._renderShopItems();
+          this.shopItemsGrid.scrollTop = 0;
         });
         this.shopCategoryTabs.appendChild(tab);
       });
@@ -3441,6 +3973,7 @@
       if (!user) return;
       const items = ShopCatalog.filter(it => it.category === this.activeCategory);
       this.shopItemsGrid.innerHTML = '';
+      this.itemThumbs.startBatch();
 
       const currentEquippedId = user.customization ? user.customization[this.activeCategory] : null;
       const inventory = user.inventory || [];
@@ -3452,13 +3985,6 @@
         const card = document.createElement('div');
         card.className = `shop-item-card ${isEquipped ? 'equipped' : ''} ${isOwned ? 'owned' : ''}`;
 
-        let previewHtml = '';
-        if (item.category === CustomizationCategory.SKIN_TONE && item.color) {
-          previewHtml = `<div class="color-chip" style="background-color: ${item.color};"></div>`;
-        } else {
-          previewHtml = `<div class="item-icon-box">${item.icon || '✨'}</div>`;
-        }
-
         let btnHtml = '';
         if (isEquipped) btnHtml = `<button class="btn-item-action equipped" disabled>장착 중</button>`;
         else if (isOwned) btnHtml = `<button class="btn-item-action equip">장착하기</button>`;
@@ -3468,11 +3994,13 @@
         }
 
         card.innerHTML = `
-          <div class="item-preview">${previewHtml}</div>
+          <div class="item-preview"></div>
           <div class="item-name">${escapeHtml(item.name)}</div>
-          <div class="item-desc">${escapeHtml(item.description)}</div>
           <div class="item-action-area">${btnHtml}</div>
         `;
+
+        card.title = item.description;
+        card.querySelector('.item-preview').appendChild(this.itemThumbs.get(user, item));
 
         const btn = card.querySelector('.btn-item-action');
         if (btn && !isEquipped) {
@@ -3628,7 +4156,7 @@
     uiManager.onExitGame = () => engine.stop();
 
     // 자동 시험에서 상태를 읽기 위한 통로
-    window.TeeniepingRunner = { engine, userDb, DifficultyManager };
+    window.TeeniepingRunner = { engine, userDb, DifficultyManager, ShopCatalog };
 
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
