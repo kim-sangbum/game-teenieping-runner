@@ -75,6 +75,27 @@ export default async (t) => {
   })()`);
   await t.check('승리 경로 9600판 모두 보장', bad === 0);
 
+  // 문 색: 낮은 단계는 색으로 구분되고, 높은 단계는 색·하트로 정답을 알 수 없어야 한다
+  const colors = await t.js(`(() => {
+    const D = window.TeeniepingRunner.DifficultyManager;
+    const pos = (s) => s.op === '+' || s.op === '*';
+    const stat = (age, st) => {
+      const by = {}; let mixed = 0, n = 0, same = 0, heartTell = 0, plus = 0;
+      for (let k = 0; k < 1500; k++) for (const p of D.generateValidatedTrackGates(age, st)) {
+        const y = D.pickGateStyle(age, st, p); n++;
+        if (y.mixed) { mixed++; if (y.left.color === y.right.color) same++; if (y.left.heart !== y.right.heart) heartTell++; }
+        for (const s of ['left', 'right']) { const b = by[y[s].color] = by[y[s].color] || [0, 0]; b[0]++; if (pos(p[s])) { b[1]++; plus++; } }
+      }
+      const base = plus / (n * 2);
+      return { mix: mixed / n, same, heartTell, colors: Object.keys(by).length, bias: Math.max(...Object.values(by).map(b => Math.abs(b[1] / b[0] - base))) };
+    };
+    return { kid1: stat(7, 1), kid2: stat(7, 2), kid4: stat(7, 4), jr1: stat(9, 1), mid1: stat(12, 1), pro1: stat(15, 1) };
+  })()`);
+  console.error(JSON.stringify(colors));
+  await t.check('7세 1스테이지는 두 색 그대로', colors.kid1.mix === 0 && colors.kid1.colors === 2);
+  await t.check('단계가 오를수록 더 섞임', Math.abs(colors.kid2.mix - 0.35) < 0.03 && colors.kid4.mix === 1 && Math.abs(colors.jr1.mix - 0.5) < 0.03);
+  await t.check('다 섞이면 색으로 정답을 알 수 없음', [colors.kid4, colors.mid1, colors.pro1].every(c => c.colors === 7 && c.bias < 0.04 && c.same === 0 && c.heartTell === 0));
+
   // 선물
   const g0 = await t.js(`${U}.gold`);
   await t.press('#btn-gift');

@@ -273,6 +273,11 @@
   // ============================================================
   // 3. DifficultyManager (숫자 폭증 방지 & 뺄셈/나눗셈 적극 도입)
   // ============================================================
+  // 문 색. 섞인 문은 이 중 서로 다른 두 색을 연산과 상관없이 고른다.
+  const GATE_COLOR_PLUS = 0x4fc3f7;
+  const GATE_COLOR_MINUS = 0xff7f98;
+  const GATE_COLORS = [GATE_COLOR_PLUS, GATE_COLOR_MINUS, 0xffc93c, 0x4fd1a1, 0xa78bfa, 0xff9f5a, 0xf47fd0];
+
   class DifficultyManager {
     static getAgeTier(age) {
       if (age <= 7) return 'toddler';
@@ -356,6 +361,33 @@
             description: '함정 나눗셈과 감점 게이트를 뚫고 7 무지개 계단 정상의 황금 보물상자를 획득하세요!'
           };
       }
+    }
+
+    /**
+     * 문 색이 연산과 상관없이 섞일 확률. 나이와 스테이지가 오를수록 커진다.
+     * 7세 이하 0→35→70→100%, 8~10세 50→75→100%, 11세 이상 100%
+     */
+    static getColorMixChance(age, stage = 1) {
+      const up = Math.max(0, stage - 1);
+      switch (this.getAgeTier(age)) {
+        case 'toddler': return Math.min(1, up * 0.35);
+        case 'junior': return Math.min(1, 0.5 + up * 0.25);
+        default: return 1;
+      }
+    }
+
+    static pickGateStyle(age, stage, pair) {
+      if (Math.random() < this.getColorMixChance(age, stage)) {
+        const a = Math.floor(Math.random() * GATE_COLORS.length);
+        const b = (a + 1 + Math.floor(Math.random() * (GATE_COLORS.length - 1))) % GATE_COLORS.length;
+        // 하트 장식도 정답 단서가 되므로 양쪽에 똑같이 단다.
+        return { mixed: true, left: { color: GATE_COLORS[a], heart: true }, right: { color: GATE_COLORS[b], heart: true } };
+      }
+      const plain = (side) => {
+        const isPos = side.op === '+' || side.op === '*';
+        return { color: isPos ? GATE_COLOR_PLUS : GATE_COLOR_MINUS, heart: isPos };
+      };
+      return { mixed: false, left: plain(pair.left), right: plain(pair.right) };
     }
 
     static generateGatePair(age, stage = 1, gateIndex = 0) {
@@ -1926,6 +1958,10 @@
 
       this._buildTrack3D();
 
+      if (this.gates.some(g => g.style.mixed)) {
+        this.particles.spawnFloatingText(this.width / 2, this.height * 0.6, '🎨 숫자를 봐요!', '#ffffff');
+      }
+
       this._emitHud(0);
     }
 
@@ -1969,7 +2005,8 @@
       for (let i = 1; i <= gatePairsCount; i++) {
         const z = i * gateInterval;
         const pair = validatedGatePairs[i - 1] || DifficultyManager.generateGatePair(this.age, this.stage, i);
-        const gateMesh = this._createGate3DMesh(pair, z);
+        const style = DifficultyManager.pickGateStyle(this.age, this.stage, pair);
+        const gateMesh = this._createGate3DMesh(pair, z, style);
         this.trackGroup.add(gateMesh);
 
         this.gates.push({
@@ -1978,6 +2015,7 @@
           left: { ...pair.left, passed: false },
           right: { ...pair.right, passed: false },
           meshGroup: gateMesh,
+          style,
           passed: false
         });
 
@@ -2232,7 +2270,7 @@
       this.pickups.push({ type, mesh, taken: false });
     }
 
-    _createGate3DMesh(pair, z) {
+    _createGate3DMesh(pair, z, style) {
       const group = new THREE.Group();
       group.position.set(0, 0, z);
       const halfW = this.trackWidth / 4;
@@ -2240,21 +2278,19 @@
       const gateH = 3.6;
 
       // 카메라가 +Z를 볼 때: 3D 상에서 +X는 화면 왼쪽, -X는 화면 오른쪽!
-      const left = this._createGatePanelMesh(pair.left, gateW, gateH);
+      const left = this._createGatePanelMesh(pair.left, gateW, gateH, style.left);
       left.position.set(halfW, gateH / 2, 0);
       group.add(left);
 
-      const right = this._createGatePanelMesh(pair.right, gateW, gateH);
+      const right = this._createGatePanelMesh(pair.right, gateW, gateH, style.right);
       right.position.set(-halfW, gateH / 2, 0);
       group.add(right);
 
       return group;
     }
 
-    _createGatePanelMesh(gateInfo, width, height) {
+    _createGatePanelMesh(gateInfo, width, height, { color, heart: hasHeart }) {
       const group = new THREE.Group();
-      const isPos = gateInfo.op === '+' || gateInfo.op === '*';
-      const color = isPos ? 0x4fc3f7 : 0xff7f98;
 
       const panelGeo = new THREE.BoxGeometry(width, height, 0.15);
       const panelMat = new THREE.MeshStandardMaterial({
@@ -2288,7 +2324,7 @@
       const bar = new THREE.Mesh(barGeo, frameMat);
       bar.position.y = height / 2;
       group.add(bar);
-      if (isPos) {
+      if (hasHeart) {
         const heart = new THREE.Mesh(extrude(heartShape(0.36), 0.14, 0.05), new THREE.MeshStandardMaterial({ color: 0xff6fa5, emissive: 0xff6fa5, emissiveIntensity: 0.3 }));
         heart.position.y = height / 2 + 0.25;
         group.add(heart);
